@@ -1,30 +1,22 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ChevronRight, Eye, EyeOff, FileText, Flag } from "lucide-react";
+import { ChevronRight, ClipboardCheck, Eye, EyeOff, FileText, Flag, Presentation } from "lucide-react";
 import type { Block, Deck, Slide, T, Tone } from "@/data/netsuite/types";
-import { Jp } from "@/components/jlpt-n1/Jp";
+import type { NsLabels } from "@/data/netsuite/labels";
+import { PracticeView } from "./PracticeView";
 import { useNetsuiteStore, type NsLang } from "@/store/netsuite-store";
+import { LangCtx, Tx, pick } from "./text";
 import { cn } from "@/lib/utils";
 
 export interface DeckTab {
   slug: string;
   tab: T;
   slides: number;
+  hasPractice: boolean;
 }
 
-const LangCtx = createContext<NsLang>("ja");
-
-/** Một đoạn chữ theo ngôn ngữ đang chọn. Tiếng Nhật có furigana (ẩn/hiện bằng CSS ở khung ngoài). */
-function Tx({ t, className }: { t: T; className?: string }) {
-  const lang = useContext(LangCtx);
-  if (lang === "vi") return <span className={cn("ns-tx", className)}>{t[1]}</span>;
-  return <Jp t={t[0]} vi={false} className={cn("ns-tx", className)} />;
-}
-
-const plain = (s: string) => s.replace(/\{([^|}]+)\|[^}]+\}/g, "$1");
-const pick = (t: T, lang: NsLang) => (lang === "vi" ? t[1] : plain(t[0]));
 const toneStyle = (tone: Tone | undefined, fallback: Tone = "teal") =>
   ({ "--tone": `var(--ns-${tone ?? fallback})` }) as CSSProperties;
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -33,7 +25,18 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
  * Trang đọc tài liệu NetSuite: thanh tab (mỗi file pptx là một tab), chuyển ngôn ngữ Nhật / Việt,
  * bật/tắt furigana; nội dung từng slide dựng lại bằng HTML theo bố cục file gốc.
  */
-export function NetsuiteView({ deck, tabs }: { deck: Deck; tabs: DeckTab[] }) {
+export function NetsuiteView({
+  deck,
+  tabs,
+  labels,
+  mode = "slides",
+}: {
+  deck: Deck;
+  tabs: DeckTab[];
+  labels: NsLabels;
+  mode?: "slides" | "practice";
+}) {
+  const practice = mode === "practice" && deck.practice ? deck.practice : null;
   const lang = useNetsuiteStore((s) => s.lang);
   const setLang = useNetsuiteStore((s) => s.setLang);
   const furigana = useNetsuiteStore((s) => s.furigana);
@@ -55,7 +58,7 @@ export function NetsuiteView({ deck, tabs }: { deck: Deck; tabs: DeckTab[] }) {
     );
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
-  }, [deck.slug]);
+  }, [deck.slug, mode]);
 
   return (
     <LangCtx.Provider value={lang}>
@@ -66,7 +69,7 @@ export function NetsuiteView({ deck, tabs }: { deck: Deck; tabs: DeckTab[] }) {
             {tabs.map((t) => {
               const on = t.slug === deck.slug;
               return (
-                <Link key={t.slug} href={`/netsuite/${t.slug}`} aria-current={on ? "page" : undefined} className={cn("ns-tab", on && "on")}>
+                <Link key={t.slug} href={`/netsuite/${t.slug}${practice && t.hasPractice ? "/practice" : ""}`} aria-current={on ? "page" : undefined} className={cn("ns-tab", on && "on")}>
                   <span lang={lang === "ja" ? "ja" : undefined}>{pick(t.tab, lang)}</span>
                   <span className="cnt">{t.slides}</span>
                 </Link>
@@ -93,41 +96,102 @@ export function NetsuiteView({ deck, tabs }: { deck: Deck; tabs: DeckTab[] }) {
               ふりがな
             </button>
           </div>
+          {deck.practice && (
+            <nav className="ns-modes" aria-label="Chế độ xem">
+              <Link href={`/netsuite/${deck.slug}`} aria-current={!practice ? "page" : undefined}>
+                <Presentation className="h-4 w-4" aria-hidden />
+                <Tx t={labels.slides} />
+              </Link>
+              <Link href={`/netsuite/${deck.slug}/practice`} aria-current={practice ? "page" : undefined}>
+                <ClipboardCheck className="h-4 w-4" aria-hidden />
+                <Tx t={labels.practice} />
+                <span className="cnt">{deck.practice.exercises.length}</span>
+              </Link>
+            </nav>
+          )}
         </div>
 
         <div className="ns-grid">
+          {practice ? (
+            <aside className="ns-toc" aria-label="Danh sách bài thực hành">
+              <p className="ns-toc-h">
+                <ClipboardCheck className="h-3.5 w-3.5" aria-hidden />
+                {pick(labels.practiceTitle, lang)}
+              </p>
+              <ol>
+                <li>
+                  <a href="#prep" className={cn(active === "prep" && "on")}>
+                    <span className="n">00</span>
+                    <span>{pick(labels.prep, lang)}</span>
+                  </a>
+                </li>
+                {practice.exercises.map((ex, i) => {
+                  const id = `ex${i + 1}`;
+                  return (
+                    <li key={id}>
+                      <a href={`#${id}`} className={cn(active === id && "on")}>
+                        <span className="n">{pad2(i + 1)}</span>
+                        <span>{pick(ex.title, lang).replace(/^[^｜]*｜/, "")}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+            </aside>
+          ) : (
           <aside className="ns-toc" aria-label="Danh sách slide">
-            <p className="ns-toc-h">
-              <FileText className="h-3.5 w-3.5" aria-hidden />
-              {deck.slides.length + 1} slide
-            </p>
-            <ol>
-              <li>
-                <a href="#cover" className={cn(active === "cover" && "on")}>
-                  <span className="n">01</span>
-                  <span>{pick(deck.cover.title, lang).replace(/\n/g, " ")}</span>
-                </a>
-              </li>
-              {deck.slides.map((s, i) => {
-                const id = `s${i + 2}`;
-                return (
-                  <li key={id}>
-                    <a href={`#${id}`} className={cn(active === id && "on")}>
-                      <span className="n">{pad2(i + 2)}</span>
-                      <span>{pick(s.title, lang)}</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ol>
-          </aside>
+              <p className="ns-toc-h">
+                <FileText className="h-3.5 w-3.5" aria-hidden />
+                {deck.slides.length + 1} slide
+              </p>
+              <ol>
+                <li>
+                  <a href="#cover" className={cn(active === "cover" && "on")}>
+                    <span className="n">01</span>
+                    <span>{pick(deck.cover.title, lang).replace(/\n/g, " ")}</span>
+                  </a>
+                </li>
+                {deck.slides.map((s, i) => {
+                  const id = `s${i + 2}`;
+                  return (
+                    <li key={id}>
+                      <a href={`#${id}`} className={cn(active === id && "on")}>
+                        <span className="n">{pad2(i + 2)}</span>
+                        <span>{pick(s.title, lang)}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+            </aside>
+          )}
 
           <div className="ns-main">
-            <CoverSlide deck={deck} />
-            {deck.slides.map((s, i) => (
-              <SlideView key={i} slide={s} num={i + 2} step={deck.step} />
-            ))}
-            <DeckPager deck={deck} tabs={tabs} lang={lang} />
+            {practice ? (
+              <PracticeView slug={deck.slug} practice={practice} labels={labels} />
+            ) : (
+              <>
+                <CoverSlide deck={deck} />
+                {deck.slides.map((s, i) => (
+                  <SlideView key={i} slide={s} num={i + 2} step={deck.step} />
+                ))}
+                {deck.practice && (
+                  <Link href={`/netsuite/${deck.slug}/practice`} className="ns-cta">
+                    <ClipboardCheck className="h-6 w-6 shrink-0" aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[17px] font-extrabold">
+                        <Tx t={labels.start} />
+                      </span>
+                      <span className="block text-[13px] opacity-80">
+                        {deck.practice.exercises.length} · {pick(labels.practiceTitle, lang)}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />
+                  </Link>
+                )}
+              </>
+            )}
+            <DeckPager deck={deck} tabs={tabs} lang={lang} practice={!!practice} />
           </div>
         </div>
       </div>
@@ -407,7 +471,8 @@ function QuizRow({ n, q, label, a }: { n: number; q: T; label: T; a: T }) {
 }
 
 /** Chuyển sang tài liệu trước / sau ở cuối trang */
-function DeckPager({ deck, tabs, lang }: { deck: Deck; tabs: DeckTab[]; lang: NsLang }) {
+function DeckPager({ deck, tabs, lang, practice }: { deck: Deck; tabs: DeckTab[]; lang: NsLang; practice: boolean }) {
+  const href = (t: DeckTab) => `/netsuite/${t.slug}${practice && t.hasPractice ? "/practice" : ""}`;
   const i = tabs.findIndex((t) => t.slug === deck.slug);
   const prev = tabs[i - 1];
   const next = tabs[i + 1];
@@ -415,7 +480,7 @@ function DeckPager({ deck, tabs, lang }: { deck: Deck; tabs: DeckTab[]; lang: Ns
   return (
     <nav className="ns-pager" aria-label="Tài liệu trước / sau">
       {prev ? (
-        <Link href={`/netsuite/${prev.slug}`} className="p">
+        <Link href={href(prev)} className="p">
           <span className="k">← Tài liệu trước</span>
           <span className="v">{pick(prev.tab, lang)}</span>
         </Link>
@@ -423,7 +488,7 @@ function DeckPager({ deck, tabs, lang }: { deck: Deck; tabs: DeckTab[]; lang: Ns
         <span />
       )}
       {next && (
-        <Link href={`/netsuite/${next.slug}`} className="p nx">
+        <Link href={href(next)} className="p nx">
           <span className="k">Tài liệu tiếp theo →</span>
           <span className="v">{pick(next.tab, lang)}</span>
         </Link>

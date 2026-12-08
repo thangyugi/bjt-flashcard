@@ -61,4 +61,40 @@ export interface Deck {
   image: string;
   cover: Cover;
   slides: Slide[];
+  /** Hướng dẫn thực hành (tài liệu bổ sung) */
+  practice?: Practice;
+}
+
+/** Một bước thực hành: nội dung, đường dẫn menu (giao diện tiếng Anh) và ghi chú tùy chọn */
+export interface PracticeStep {
+  t: T;
+  /** Đường dẫn menu NetSuite, vd. "Customization > Lists, Records, & Fields > Lists > New" */
+  path?: string;
+  note?: T;
+}
+
+/** Bài tập ra quyết định: đề bài + đáp án (ẩn đến khi bấm xem) */
+export interface PracticeCase {
+  q: T;
+  a: T;
+}
+
+export interface Exercise {
+  title: T;
+  /** Số slide liên quan trong bài học (đánh số như trên trang, bìa = 1) */
+  slides: number[];
+  minutes: number;
+  goal: T;
+  steps: PracticeStep[];
+  cases?: PracticeCase[];
+  /** Kết quả cần kiểm tra sau khi làm xong */
+  check: T[];
+}
+
+/** Hướng dẫn thực hành bổ sung (không có trong file gốc), bám nội dung từng bài */
+export interface Practice {
+  intro: T;
+  /** Chuẩn bị môi trường trước khi làm */
+  prep: T[];
+  exercises: Exercise[];
 }
