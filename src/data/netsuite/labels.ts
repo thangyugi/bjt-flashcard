@@ -10,8 +10,8 @@ export const NS_LABELS = {
     "Hướng dẫn này là tài liệu bổ sung cho bài giảng (không có trong file slide gốc).",
   ],
   menuNote: [
-    "メニュー名は英語表示の場合です。日本語表示では対応するメニューを選んでください。",
-    "Tên menu ghi theo giao diện tiếng Anh. Nếu NetSuite hiển thị tiếng Nhật, hãy chọn menu tương ứng.",
+    "メニューは日本語版NetSuiteの表示名（括弧内は英語表示）です。バージョンにより名称が少し異なる場合があります。日本語版では「販売注文」は「注文書」と表示されます。",
+    "Đường dẫn menu ghi theo tên trên NetSuite tiếng Nhật (trong ngoặc là tên tiếng Anh). Tùy phiên bản, tên có thể hơi khác. Trên NetSuite tiếng Nhật, “販売注文” (đơn bán hàng) hiển thị là “注文書”.",
   ],
   prep: ["準備", "Chuẩn bị"],
   goal: ["目的", "Mục tiêu"],

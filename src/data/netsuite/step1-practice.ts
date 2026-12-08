@@ -111,7 +111,7 @@ export const STEP1_PRACTICE: Practice = {
       steps: [
         {
           t: ["カスタムリストの新規作成画面を開く", "Mở màn hình tạo custom list mới"],
-          path: "Customization > Lists, Records, & Fields > Lists > New",
+          path: "カスタマイゼーション (Customization) > リスト、レコード、およびフィールド (Lists, Records, & Fields) > リスト (Lists) > 新規 (New)",
         },
         {
           t: [
@@ -152,7 +152,7 @@ export const STEP1_PRACTICE: Practice = {
       steps: [
         {
           t: ["トランザクション本文フィールドの新規作成画面を開く", "Mở màn hình tạo transaction body field mới"],
-          path: "Customization > Lists, Records, & Fields > Transaction Body Fields > New",
+          path: "カスタマイゼーション (Customization) > リスト、レコード、およびフィールド (Lists, Records, & Fields) > トランザクションボディフィールド (Transaction Body Fields) > 新規 (New)",
         },
         {
           t: [
@@ -213,7 +213,7 @@ export const STEP1_PRACTICE: Practice = {
             "販売注文用のフォームを選び「Customize」で編集用のコピーを作る",
             "Chọn form dành cho đơn bán hàng, bấm “Customize” để tạo bản sao chỉnh sửa",
           ],
-          path: "Customization > Forms > Transaction Forms",
+          path: "カスタマイゼーション (Customization) > フォーム (Forms) > トランザクションフォーム (Transaction Forms)",
           note: [
             "標準フォームは直接変更できない。コピーに分かりやすい名前を付ける",
             "Không sửa trực tiếp form chuẩn được. Đặt tên dễ hiểu cho bản sao",
@@ -260,7 +260,7 @@ export const STEP1_PRACTICE: Practice = {
             "販売注文を新規作成し、Custom Formで実習4のフォームを選ぶ",
             "Tạo đơn bán hàng mới, chọn form của Thực hành 4 ở Custom Form",
           ],
-          path: "Transactions > Sales > Enter Sales Orders",
+          path: "トランザクション (Transactions) > 販売 (Sales) > 注文書を入力 (Enter Sales Orders)",
         },
         {
           t: [
@@ -295,7 +295,7 @@ export const STEP1_PRACTICE: Practice = {
       steps: [
         {
           t: ["トランザクションの保存検索を新規作成する", "Tạo Saved Search mới loại Transaction"],
-          path: "Reports > Saved Searches > All Saved Searches > New > Transaction",
+          path: "レポート (Reports) > 保存検索 (Saved Searches) > すべての保存検索 (All Saved Searches) > 新規 (New) > トランザクション (Transaction)",
         },
         {
           t: [
@@ -345,7 +345,7 @@ export const STEP1_PRACTICE: Practice = {
       steps: [
         {
           t: ["カスタムレコードの新規作成画面を開く", "Mở màn hình tạo custom record mới"],
-          path: "Customization > Lists, Records, & Fields > Record Types > New",
+          path: "カスタマイゼーション (Customization) > リスト、レコード、およびフィールド (Lists, Records, & Fields) > レコードタイプ (Record Types) > 新規 (New)",
         },
         {
           t: [

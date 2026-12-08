@@ -6,6 +6,7 @@ import { Check, Clock, Eye, EyeOff, Info, RotateCcw, Target } from "lucide-react
 import type { Exercise, Practice, T } from "@/data/netsuite/types";
 import type { NsLabels } from "@/data/netsuite/labels";
 import { useNetsuiteStore } from "@/store/netsuite-store";
+import { Jp } from "@/components/jlpt-n1/Jp";
 import { cn } from "@/lib/utils";
 import { LangCtx, Tx, pick } from "./text";
 
@@ -149,7 +150,12 @@ function ExerciseView({ n, ex, slug, labels }: { n: number; ex: Exercise; slug: 
                 <CheckBox on={!!done[key]} onClick={() => toggle(key)} label={`${i + 1}`} />
                 <div className="min-w-0 flex-1">
                   <Tx t={st.t} />
-                  {st.path && <code className="ns-path">{st.path}</code>}
+                  {st.path && (
+                    // Menu NetSuite tiếng Nhật (tên tiếng Anh trong ngoặc): giữ nguyên ở cả hai ngôn ngữ
+                    <p className="ns-path" lang="ja">
+                      <Jp t={st.path} vi={false} className="ns-tx" />
+                    </p>
+                  )}
                   {st.note && (
                     <p className="ns-tip">
                       <Tx t={st.note} />

@@ -1044,14 +1044,21 @@
   width: fit-content;
   max-width: 100%;
   margin-top: 6px;
-  padding: 4px 10px;
-  border-radius: 7px;
+  padding: 5px 12px;
+  border-radius: 8px;
   background: var(--ns-navy);
   color: #fff;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px;
-  line-height: 1.6;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
   overflow-wrap: anywhere;
+}
+.ns-path rt {
+  color: rgb(255 255 255 / 0.7);
+}
+.ns[data-lang="ja"][data-furi="1"] .ns-path .ns-tx,
+.ns[data-furi="1"] .ns-path .ns-tx {
+  line-height: 2.1;
 }
 .ns-tip {
   display: flex;
