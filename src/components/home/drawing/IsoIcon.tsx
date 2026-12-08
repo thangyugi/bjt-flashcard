@@ -311,6 +311,11 @@ const ICONS = {
     for (const z of [6.6, 7.8, 9, 10.2]) I.line([2.2, 1.05, z], [8.8, 1.05, z], { w: 0.8 });
     I.box(11, 0, 1.5, 0.9, 0.9, 9.5, { acc: "tlr", noHid: true });
   },
+  /** NetSuite: bốn bậc thang lộ trình đào tạo (Step 0 → 3), bậc cao nhất tô màu */
+  netsuite(I: Api) {
+    I.box(0, 0, 0, 13, 0.8, 6);
+    for (let k = 0; k < 4; k++) I.box(0.5 + k * 3, 0.8, 0.8, 3, 1.6 + k * 2.2, 4.4, { acc: k === 3 ? "tlr" : "", noHid: k > 0 });
+  },
   soon(I: Api) {
     I.box(0, 0, 0, 9, 0.6, 9);
     I.box(0.5, 0.6, 0.5, 8, 8, 8, { wire: true });

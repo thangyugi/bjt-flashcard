@@ -24,6 +24,7 @@ const AREAS: [string, string][] = [
   ["/oracle-oci-ai", "Khóa OCI AI Foundations"],
   ["/claude-ccar-p", "Khóa Claude Certified Architect – Professional"],
   ["/bjt", "Từ vựng BJT"],
+  ["/netsuite", "Tài liệu NetSuite"],
   ["/courses", "Danh sách khóa học"],
   ["/portfolio", "Portfolio"],
   ["/quiz", "Trắc nghiệm"],
