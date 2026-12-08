@@ -54,7 +54,17 @@ MARKUP_FIXES: list[tuple[str, str]] = [
     ("-60{分|ふん}", "-60{分|ぷん}"),
     ("{何|なん}を", "{何|なに}を"),
     ("{何|なん}が", "{何|なに}が"),
+    ("{各値|かくち}", "{各|かく}{値|あたい}"),
+    ("{日本|にっぽん}{語|ご}", "{日本語|にほんご}"),
+    ("{先|さき}{頭数|とうすう}{文字|もじ}", "{先頭|せんとう}{数|すう}{文字|もじ}"),
+    ("{一|いち}{言添|いいそ}える", "{一言|ひとこと}{添|そ}える"),
+    ("を{開|あ}ける", "を{開|ひら}ける"),
 ]
+
+# Chuỗi đứng một mình cần cách đọc riêng (vd. nhãn "分" sau số phút)
+WHOLE_FIXES: dict[str, str] = {
+    "分": "{分|ふん}",
+}
 
 tagger = Tagger()
 
@@ -109,7 +119,7 @@ def main() -> None:
     result = {}
     for s in sorted(strings):
         # Giữ xuống dòng: phân tích từng dòng
-        furi = "\n".join(to_furigana(line) for line in s.split("\n"))
+        furi = WHOLE_FIXES.get(s) or "\n".join(to_furigana(line) for line in s.split("\n"))
         assert strip(furi) == s, (s, furi)
         result[s] = furi
     OUT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

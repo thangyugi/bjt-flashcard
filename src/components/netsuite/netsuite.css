@@ -854,3 +854,230 @@
   font-weight: 700;
   color: var(--ns-navy);
 }
+
+/* ---------- Chế độ xem: Slide / Thực hành ---------- */
+.ns-modes {
+  display: flex;
+  gap: 4px;
+  flex-basis: 100%;
+}
+.ns-modes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-3);
+  transition: background 0.15s, color 0.15s;
+}
+.ns-modes a:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.ns-modes a[aria-current="page"] {
+  color: var(--ns-teal);
+  background: var(--ns-teal-soft);
+}
+.ns-modes .cnt {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.ns-modes a[aria-current="page"] .cnt {
+  background: #fff;
+}
+
+/* Nút bắt đầu thực hành cuối phần slide */
+.ns-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--ns-teal);
+  color: #fff;
+  transition: filter 0.15s;
+}
+.ns-cta:hover {
+  filter: brightness(1.06);
+}
+.ns-cta rt {
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* ---------- Thực hành ---------- */
+.ns-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ns-navy);
+}
+.ns-progress .bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ns-progress .bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ns-teal);
+  transition: width 0.3s;
+}
+.ns-hint {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+.ns-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.ns-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ns-meta .chip {
+  padding: 1px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ns-navy);
+}
+.ns-meta .chip:hover {
+  border-color: var(--ns-teal);
+  color: var(--ns-teal);
+}
+.ns-count {
+  width: auto;
+  min-width: 48px;
+  padding: 0 8px;
+  font-size: 13px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.ns-count.ok {
+  background: var(--ns-teal);
+  color: #fff;
+}
+.ns-goal-line {
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--ns-orange-soft);
+  color: var(--ns-navy);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+.ns-goal-line > svg {
+  margin-top: 3px;
+  color: var(--ns-orange);
+}
+.ns-goal-line .ns-label {
+  font-size: 13px;
+  color: #b06f00;
+}
+.ns-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ns-tasks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.7;
+  transition: background 0.15s;
+}
+.ns-tasks li:hover {
+  background: rgb(23 58 94 / 0.03);
+}
+.ns-tasks li.done > div > .ns-tx {
+  color: var(--ink-3);
+}
+.ns-check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  border-radius: 8px;
+  border: 2px solid var(--ns-teal);
+  background: var(--surface);
+  color: var(--ns-teal);
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.15s, color 0.15s;
+}
+.ns-check.on {
+  background: var(--ns-teal);
+  color: #fff;
+}
+@media (pointer: coarse) {
+  .ns-check {
+    width: 40px;
+    height: 40px;
+    margin-top: 0;
+  }
+}
+.ns-path {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--ns-navy);
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ns-tip {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--ns-orange);
+  background: var(--ns-orange-soft);
+  border-radius: 0 8px 8px 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+/* Điện thoại: bớt lề lồng nhau để chữ có chỗ */
+@media (max-width: 639px) {
+  .ns-panel {
+    padding: 16px 12px;
+  }
+  .ns-tasks li {
+    padding: 8px 2px;
+    gap: 10px;
+  }
+  .ns-goal-line {
+    padding: 14px 12px;
+  }
+  .ns-slide {
+    padding: 20px 14px 22px;
+  }
+}
