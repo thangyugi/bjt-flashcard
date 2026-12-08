@@ -19,8 +19,8 @@ export const STEP0_PRACTICE: Practice = {
       "Chuẩn bị sẵn 2 role: role quản trị (Administrator) và một role ít quyền (ví dụ nhân viên bán hàng)",
     ],
     [
-      "Internal IDを画面に表示する設定をオンにする（Home > Set Preferences > General > Defaults > Show Internal IDs）",
-      "Bật hiển thị Internal ID trên màn hình (Home > Set Preferences > General > Defaults > Show Internal IDs)",
+      "Internal IDを画面に表示する設定をオンにする（ホーム (Home) > プリファレンスの設定 (Set Preferences) > 一般 (General) > 内部IDを表示 (Show Internal IDs)）",
+      "Bật hiển thị Internal ID trên màn hình (ホーム (Home) > プリファレンスの設定 (Set Preferences) > 一般 (General) > 内部IDを表示 (Show Internal IDs))",
     ],
     [
       "結果を書き込むメモ（紙・テキストどちらでも可）を用意する",
@@ -48,7 +48,7 @@ export const STEP0_PRACTICE: Practice = {
             "上部メニューのタブ（Transactions、Lists、Reports など）を順に開き、会計・販売・購買・在庫がどこにあるか確認する",
             "Lần lượt mở các tab menu trên cùng (Transactions, Lists, Reports…), tìm xem kế toán · bán hàng · mua hàng · tồn kho nằm ở đâu",
           ],
-          path: "Transactions > Sales / Purchases / Inventory",
+          path: "トランザクション (Transactions) > 販売 (Sales) / 購買 (Purchases) / 在庫 (Inventory)",
         },
         {
           t: [
@@ -65,7 +65,7 @@ export const STEP0_PRACTICE: Practice = {
             "顧客のリスト画面を開き、列見出しで並べ替え、フィルターで絞り込み、CSV出力ボタンの位置を確認する",
             "Mở màn hình danh sách khách hàng: sắp xếp theo tiêu đề cột, lọc bằng filter, xác nhận vị trí nút xuất CSV",
           ],
-          path: "Lists > Relationships > Customers",
+          path: "リスト (Lists) > 関係 (Relationships) > 顧客 (Customers)",
         },
         {
           t: [
@@ -136,7 +136,7 @@ export const STEP0_PRACTICE: Practice = {
       steps: [
         {
           t: ["新規の販売注文画面を開く", "Mở màn hình tạo đơn bán hàng mới"],
-          path: "Transactions > Sales > Enter Sales Orders",
+          path: "トランザクション (Transactions) > 販売 (Sales) > 注文書を入力 (Enter Sales Orders)",
         },
         {
           t: [
@@ -159,7 +159,7 @@ export const STEP0_PRACTICE: Practice = {
             "フォーム一覧を開き、販売注文用のフォームがいくつあるか、どれが優先（Preferred）かを確認する",
             "Mở danh sách form, xem có bao nhiêu form dành cho đơn bán hàng và form nào là ưu tiên (Preferred)",
           ],
-          path: "Customization > Forms > Transaction Forms",
+          path: "カスタマイゼーション (Customization) > フォーム (Forms) > トランザクションフォーム (Transaction Forms)",
         },
       ],
       check: [
@@ -181,11 +181,11 @@ export const STEP0_PRACTICE: Practice = {
             "従業員レコードを開き、Accessサブタブで割り当てられているロールを確認する",
             "Mở record nhân viên, xem các role được gán ở sub-tab Access",
           ],
-          path: "Lists > Employees > Employees",
+          path: "リスト (Lists) > 従業員 (Employees) > 従業員 (Employees)",
         },
         {
           t: ["ロール一覧から、権限の少ないロールを表示する", "Từ danh sách role, mở role ít quyền"],
-          path: "Setup > Users/Roles > Manage Roles",
+          path: "設定 (Setup) > ユーザー/ロール (Users/Roles) > ロールの管理 (Manage Roles)",
         },
         {
           t: [
@@ -225,7 +225,7 @@ export const STEP0_PRACTICE: Practice = {
             "テスト用の販売注文を作成し、ヘッダに顧客・日付・部門・メモを入力する",
             "Tạo một đơn bán hàng test, nhập khách hàng · ngày · bộ phận · ghi chú ở header",
           ],
-          path: "Transactions > Sales > Enter Sales Orders",
+          path: "トランザクション (Transactions) > 販売 (Sales) > 注文書を入力 (Enter Sales Orders)",
         },
         {
           t: [
@@ -299,7 +299,7 @@ export const STEP0_PRACTICE: Practice = {
             "利用フォーム：販売注文フォームの一覧から、影響するフォームと優先フォームを書く",
             "Form đang dùng: từ danh sách form đơn bán hàng, ghi các form bị ảnh hưởng và form ưu tiên",
           ],
-          path: "Customization > Forms > Transaction Forms",
+          path: "カスタマイゼーション (Customization) > フォーム (Forms) > トランザクションフォーム (Transaction Forms)",
         },
         {
           t: [
