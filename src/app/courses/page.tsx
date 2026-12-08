@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import "@/components/home/home.css";
 import { homeCatalog } from "@/lib/home/catalog";
 import { CourseBand } from "@/components/home/CourseBand";
-import { PageHeader } from "@/components/ui/page";
+import { PageHeader, Section } from "@/components/ui/page";
+import { NetsuiteBand } from "@/components/netsuite/NetsuiteBand";
 
 export const metadata: Metadata = {
   title: "Khóa học",
@@ -25,6 +26,17 @@ export default function CoursesPage() {
         lead={`${totals.courses} khóa, ${totals.lessons.toLocaleString("vi-VN")} bài, ${totals.items.toLocaleString("vi-VN")} mục học. Tiến độ của bạn được lưu vào tài khoản và đồng bộ trên mọi thiết bị.`}
       />
       <CourseBand catalog={catalog} />
+      <Section
+        id="training"
+        eyebrow={
+          <>
+            Tài liệu đào tạo <span className="font-mincho tracking-[0.3em] normal-case">研修</span>
+          </>
+        }
+        title="Đào tạo NetSuite"
+      >
+        <NetsuiteBand />
+      </Section>
     </div>
   );
 }
