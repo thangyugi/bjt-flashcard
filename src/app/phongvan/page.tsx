@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { INTERVIEW, PROFILE } from "@/data/interview/phongvan";
 import { withFurigana } from "@/data/jlpt-n1/furigana";
 import { InterviewReader } from "@/components/interview/InterviewReader";
@@ -37,6 +38,12 @@ export default function PhongVanPage() {
           Kịch bản phỏng vấn: tự giới thiệu và kinh nghiệm từng dự án. Bật / tắt furigana để luyện đọc, chỉnh cỡ chữ,
           bấm loa để nghe từng đoạn.
         </p>
+        <Link
+          href="/phongvan/erp"
+          className="inline-flex w-fit items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-2.5 font-jp text-[15px] font-bold text-ink hover:bg-surface-2"
+        >
+          面接 · Oracle ERP（BIP・UT・Q&A）→
+        </Link>
       </header>
 
       <div className="w-full max-w-[880px]">
