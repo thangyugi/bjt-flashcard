@@ -16,7 +16,7 @@ const GATES = {
   off: ['Công cụ đang tắt', 'Đăng nhập LeoEdu rồi bật công tắc NetSuite Supporter để dùng ở đây.', 'Mở trang bật công cụ', 'openApp'],
   revoked: ['Quyền dùng đã bị thu hồi', 'Tài khoản LeoEdu này không còn được phép dùng công cụ. Hãy liên hệ quản trị viên.', 'Mở LeoEdu', 'openApp'],
   expired: ['Cần bật lại', 'Phiên trên trình duyệt này đã hết hạn, hoặc thiết bị đã bị gỡ khỏi tài khoản.', 'Mở trang bật công cụ', 'openApp'],
-  scripts: ['Còn một bước cài đặt', 'Trong trang chi tiết của extension, bật “Allow User Scripts” (Cho phép tập lệnh người dùng). Chỉ cần làm một lần.', 'Mở trang cài đặt', 'openSettings']
+  scripts: ['Còn một bước cài đặt', 'Trong trang chi tiết của NetSuite Supporter, bật “Allow User Scripts” (Cho phép tập lệnh người dùng). Chỉ cần làm một lần.', 'Mở trang cài đặt', 'openSettings']
 };
 function gate(key) {
   frame?.remove(); frame = null;

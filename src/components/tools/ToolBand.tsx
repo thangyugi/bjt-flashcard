@@ -15,7 +15,7 @@ export function ToolBand() {
         </div>
         <div className="cbody">
           <div className="meta">
-            <span>Extension cho Chrome / Edge</span>
+            <span>NetSuite Tools</span>
             <span className="mincho" lang="ja">
               開発支援
             </span>

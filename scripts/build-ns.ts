@@ -51,9 +51,11 @@ function zip(files: [string, Buffer][]): Buffer {
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(path.join(DIST, "extension"), { recursive: true });
 
+// Dùng chung với trang Lịch sử nên là module; ở đây gộp thẳng vào hàm của khung công cụ
+const codeTheme = readFileSync("src/lib/ns/code-theme.js", "utf8").replace(/^export /gm, "");
 writeFileSync(
   path.join(DIST, "panel.json"),
-  JSON.stringify({ html: read("client/panel.html"), css: min(read("client/panel.css"), "css"), js: fn("BRIDGE,BOOT", `${read("client/panel.js")}\n${read("client/features.js")}`) })
+  JSON.stringify({ html: read("client/panel.html"), css: min(read("client/panel.css"), "css"), js: fn("BRIDGE,BOOT", `${codeTheme}\n${read("client/panel.js")}\n${read("client/features.js")}`) })
 );
 writeFileSync(path.join(DIST, "worker.js"), fn("BRIDGE", `const PAGE=${JSON.stringify(min(read("client/page.js")))};\n${read("client/worker.js")}`));
 

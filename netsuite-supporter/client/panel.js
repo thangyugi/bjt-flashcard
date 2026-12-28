@@ -32,6 +32,24 @@ const guard = fn => async (...a) => {
   catch (e) { $('#info').textContent = 'Lỗi: ' + e.message + ' — công cụ chỉ chạy trên trang *.netsuite.com.'; }
 };
 
+/* ---------- Lịch sử thao tác (lưu vào tài khoản LeoEdu) ----------
+   Chỉ gửi tên thao tác, loại record, loại script và field ID. Số đơn chỉ gửi khi người dùng tự bật. */
+let logPrefs = BOOT.log, logQueue = [], logTimer;
+function log(action, detail = {}) {
+  if (!logPrefs.on || !restored) return; // đang khôi phục khung cũ thì không phải thao tác mới
+  if (!logPrefs.docs) delete detail.doc;
+  logQueue.push({ action, detail });
+  clearTimeout(logTimer);
+  logTimer = setTimeout(flushLog, 1200);
+}
+async function flushLog() {
+  const events = logQueue.splice(0, 50);
+  if (!events.length) return;
+  try { logPrefs = (await BRIDGE.log(events)).log; } catch { /* lịch sử không được làm gián đoạn công việc */ }
+  if (logQueue.length) flushLog();
+}
+window.addEventListener('pagehide', flushLog);
+
 /* ---------- Trường ---------- */
 const langOf = s => /[\u3040-\u30ff\u3400-\u9fff]/.test(s) ? 'ja' : 'en';
 const key = (sid, id) => `${data.info.type || '?'}|${sid || ''}|${id}`;
@@ -101,10 +119,12 @@ const doScan = guard(async () => {
   const i = data.info;
   $('#info').textContent = `record type: ${i.type || '?'} · id: ${i.id || '(mới)'} · chế độ: ${i.mode}` + (data.apiNote ? ' · ' + data.apiNote : '');
   renderFields(); renderCtx();
+  log('scan', { record: i.type || '', count: data.fields.length });
 });
 
 $('#csv').onclick = () => {
   if (!data) return toast('Chưa quét');
+  log('copy_fields', { record: data.info.type || '' });
   const val = $('#showval').checked;
   const clean = s => String(s ?? '').replace(/[\t\r\n]+/g, ' ').replace(/^[=+\-@]/, "'$&");
   const row = (sid, f) => { const n = names(sid, f); return [sid, f.id, shown(sid, f), n.ja, n.en, f.type, val ? valueText(f) : ''].map(clean).join('\t'); };
@@ -117,12 +137,14 @@ $('#xml').onclick = guard(async () => {
   if (!info.id) return toast('Record chưa được lưu');
   const u = new URL(info.url); u.searchParams.set('xml', 'T');
   await send({ type: 'open', url: u.href });
+  log('open_xml', { record: info.type || '' });
 });
 
 /* ---------- Script ---------- */
 const DEP_TYPE = { CLIENT: 'Client Script (trình duyệt)', USEREVENT: 'User Event Script (server)', ACTION: 'Workflow Action (server)', MASSUPDATE: 'Mass Update (server)', SCHEDULED: 'Scheduled', MAPREDUCE: 'Map/Reduce', SCRIPTLET: 'Suitelet', RESTLET: 'RESTlet' };
 $('#loadDep').onclick = guard(async () => {
   const box = $('#depList'); box.replaceChildren('Đang truy vấn…');
+  log('deployments', { record: data?.info.type || '' });
   const r = await call('deployments');
   box.replaceChildren();
   if (r.error) return box.append(el('div', { className: 'warn', textContent: r.error }));
@@ -139,7 +161,8 @@ $('#loadDep').onclick = guard(async () => {
   box.append(el('div', { className: 'muted', textContent: 'Không gồm client script gắn trực tiếp vào form hoặc gắn bằng form.clientScriptModulePath.' }));
 });
 $('#analyze').onclick = guard(async () => {
-  const r = await api('analyze', { src: $('#src').value });
+  const isUser = restored, r = await api('analyze', { src: $('#src').value });
+  if (isUser) log('analyze', { script: r.type || '' });
   $('#anaOut').replaceChildren(
     el('p', {}, el('b', { textContent: r.type ? `${r.type}${r.guessed ? ' (đoán theo entry point)' : ''} — chạy ở ${r.side}` : 'Không nhận ra loại script' })),
     el('div', { textContent: 'Entry point: ' + (r.entries.join(', ') || '(không thấy)') }),
@@ -197,12 +220,22 @@ function showPicked() {
     ? 'Field đã chọn: ' + [...picked.values()].map(f => (f.sublistId ? f.sublistId + '.' : '') + f.id).join(', ')
     : 'Tích chọn field ở tab “Trường” để đưa vào code.';
 }
+let generated = null;
 $('#gen').onclick = guard(async () => {
   const all = [...picked.values()];
   $('#codeOut').textContent = await api('generate', { type: $('#gType').value, entry: $('#gEntry').value, fields: all.filter(f => !f.sublistId), lines: all.filter(f => f.sublistId) });
+  generated = { type: $('#gType').value, entry: $('#gEntry').value };
+  log('generate', { script: generated.type, entry: generated.entry, fields: all.map(f => (f.sublistId ? f.sublistId + '.' : '') + f.id).slice(0, 200) });
   if (restored) saveUi().catch(() => {});
 });
 $('#copyCode').onclick = () => copy($('#codeOut').textContent);
+$('#saveCode').onclick = guard(async () => {
+  const code = $('#codeOut').textContent;
+  if (!code) return toast('Chưa có code để lưu');
+  const { type, entry } = generated || { type: $('#gType').value, entry: $('#gEntry').value };
+  await BRIDGE.save({ title: $('#codeTitle').value.trim() || `${type} · ${entry}`, type, entry, code });
+  $('#codeTitle').value = ''; toast('Đã lưu vào LeoEdu');
+});
 
 /* ---------- Gợi ý ---------- */
 $('#guide').append(el('h3', { textContent: 'Tôi muốn…' }), ...BOOT.recipes.map(([need, where, how, unit]) =>
@@ -214,10 +247,35 @@ $('#guide').append(el('h3', { textContent: 'Tôi muốn…' }), ...BOOT.recipes.
     ['Chạy khi CSV import / API', 'Không', 'Có (tùy thao tác)'], ['Popup cho người dùng', 'Được (N/ui/dialog)', 'Không'], ['Phản ứng khi đổi field', 'Được', 'Không']]
     .map((r, i) => el('tr', {}, ...r.map(c => el(i ? 'td' : 'th', { textContent: c }))))));
 
+/* ---------- Màu code (src/lib/ns/code-theme.js) ---------- */
+const themeStyle = el('style'); document.head.append(themeStyle);
+const useTheme = id => { $('#codeTheme').value = id; themeStyle.textContent = codeThemeCss(id); };
+$('#codeTheme').append(...Object.entries(CODE_THEMES).map(([id, [name]]) => el('option', { value: id, textContent: name })));
+$('#codeTheme').onchange = e => { useTheme(e.target.value); store.set({ codeTheme: e.target.value }).catch(() => {}); };
+useTheme('leoedu');
+store.get('codeTheme').then(id => { if (CODE_THEMES[id]) useTheme(id); }, () => {});
+
+const editors = [$('#src'), $('#flowJson')].map(input => {
+  const text = el('code'), box = el('div', { className: 'ed' });
+  input.replaceWith(box); input.spellcheck = false; box.append(el('pre', { ariaHidden: 'true' }, text), input);
+  box.firstChild.dataset.nofind = '';
+  input.onscroll = () => { text.style.transform = `translate(${-input.scrollLeft}px,${-input.scrollTop}px)`; };
+  return { input, text };
+});
+function paint() {
+  for (const { input, text } of editors) if (text.textContent !== input.value) text.textContent = input.value;
+  paintCode([...editors.map(e => e.text), ...document.querySelectorAll('main pre:not([data-nofind])')]);
+}
+let paintTimer;
+const paintSoon = () => { clearTimeout(paintTimer); paintTimer = setTimeout(paint, 60); };
+new MutationObserver(paintSoon).observe($('main'), { childList: true, subtree: true, characterData: true });
+for (const { input } of editors) input.addEventListener('input', paint);
+
 /* ---------- Khởi tạo ---------- */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== b.dataset.tab);
+  $('#themeRow').hidden = !['scripts', 'ctx', 'code'].includes(b.dataset.tab);
 });
 $('#scan').onclick = doScan;
 $('#q').oninput = renderFields;
