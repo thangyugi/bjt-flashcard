@@ -5,7 +5,7 @@ Công cụ hỗ trợ lập trình và vận hành NetSuite, phát triển từ 
 
 ## Bật lần đầu (quản trị viên)
 
-1. Chạy migration mới bằng Supabase CLI (đăng nhập, link và trường hợp đã từng dùng SQL Editor: xem [SUPABASE.md](SUPABASE.md)):
+1. Chạy các migration mới (`…_netsuite_supporter`, `…_netsuite_history`) bằng Supabase CLI (đăng nhập, link và trường hợp đã từng dùng SQL Editor: xem [SUPABASE.md](SUPABASE.md)):
 
    ```bash
    npx supabase@3 db push --remote
@@ -20,7 +20,8 @@ Công cụ hỗ trợ lập trình và vận hành NetSuite, phát triển từ 
 3. Deploy app. Nếu địa chỉ app không phải `https://bjt-flashcard.vercel.app`, đặt biến `NS_APP_ORIGIN` trên Vercel trước khi build.
 4. Vào **Công cụ → NetSuite Supporter → Gửi yêu cầu** (quản trị viên được duyệt ngay) rồi làm theo các bước cài đặt trên trang.
 
-Duyệt, thu hồi và đổi giới hạn thiết bị của người khác: **Công cụ → NetSuite Supporter → Duyệt tài khoản** (`/cong-cu/quan-ly`).
+Quản lý người dùng (duyệt, thu hồi, giới hạn thiết bị) và xem lịch sử thao tác của mọi người: **Công cụ → NetSuite Supporter →
+Quản lý người dùng** (`/cong-cu/quan-ly`).
 Mặc định 2 thiết bị mỗi người; để trống ô số thiết bị là không giới hạn.
 
 ## Code nằm ở đâu
@@ -46,9 +47,17 @@ Code tải từ máy chủ chạy bằng `chrome.userScripts`, nên cần "Allow
 
 ## Dữ liệu
 
-- Tên khách, số đơn, tên/mã hàng, ngày của đơn được thay bằng ký hiệu trước khi gửi lên máy chủ và ghép lại trong trình duyệt.
-- Máy chủ nhận để xử lý, không lưu: field ID, nhãn, loại record, ID nội bộ, số lượng, trạng thái chứng từ, code dán vào ô phân tích.
-- Database lưu: trạng thái duyệt, lời nhắn, thiết bị (tên trình duyệt, lần dùng cuối).
+- Tên khách, số đơn (trừ khi người dùng bật lưu số đơn), tên/mã hàng, ngày của đơn được thay bằng ký hiệu trước khi gửi lên máy chủ và ghép lại trong trình duyệt.
+- Máy chủ nhận để xử lý: field ID, nhãn, loại record, ID nội bộ, số lượng, trạng thái chứng từ, code dán vào ô phân tích.
+- Database lưu: trạng thái duyệt, lời nhắn, thiết bị (tên trình duyệt, lần dùng cuối), lịch sử thao tác và code người dùng bấm lưu.
+- Lịch sử (`tools.ns_history`): tên thao tác, thời gian, loại record / script, field ID, nút, số dòng. Database tự bỏ mọi khóa khác
+  (`tools.clean_detail`). Số đơn chỉ lưu khi người dùng tự bật. Tự xóa sau 180 ngày.
+- Quản trị viên xem được lịch sử của mọi người, không xem được code đã lưu. Người dùng tắt hoặc xóa được lịch sử của mình;
+  màn hình quản lý hiện ai đang tắt.
+
+## Màu code
+
+Thêm hoặc sửa theme trong `src/lib/ns/code-theme.js` (dùng chung cho khung công cụ và trang Lịch sử).
 
 ## Chưa kiểm thử
 

@@ -4,7 +4,7 @@ const navButtons = [...document.querySelectorAll('nav button')];
 navButtons.forEach(b => b.dataset.label = b.textContent);
 
 function runFind(keep) {
-  CSS.highlights.clear(); hits = [];
+  CSS.highlights.delete('found'); CSS.highlights.delete('current'); hits = [];
   navButtons.forEach(b => b.textContent = b.dataset.label);
   const fold = s => $('#fcase').checked ? s : s.toLowerCase();
   const q = fold($('#fq').value);
@@ -68,7 +68,7 @@ $('#mode').onchange = async e => {
     await saveUi();
     await send({ type: 'switchMode', mode });
   } catch (err) {
-    toast('Trình duyệt không tự mở được. Hãy bấm icon extension, kết quả vẫn được giữ.');
+    toast('Trình duyệt không tự mở được. Hãy bấm biểu tượng NetSuite Supporter trên thanh trình duyệt, kết quả vẫn được giữ.');
   }
 };
 
@@ -87,6 +87,7 @@ const show0 = v => v === null || v === undefined || v === '' ? '?' : String(v);
 const goDo = (path, buttons) => guard(async () => {
   toast('Đang mở…');
   const r = await job('goDo', { path, buttons });
+  if (buttons?.length) log('go', { button: buttons[0] });
   if (!buttons?.length) return;
   toast(r.button ? `Nút 「${r.button}」 đang được tô cam. Bạn tự bấm nhé.` : `Không thấy nút ${buttons[0]}. Có thể do trạng thái, quyền, hoặc nút nằm trong アクション.`);
 });
@@ -228,6 +229,7 @@ async function loadOrder(query) {
   try { r = await call('readOrder', query); } catch (e) { r = { error: e.message }; }
   status = r;
   if (r.order) {
+    log('order', { record: r.order.type, doc: r.order.tranid });
     if (query.id) $('#docNo').value = r.order.tranid;
     // Tự chuyển sang luồng đúng loại đơn
     const kind = orderKind(r.order), current = flow().kind;
@@ -340,18 +342,23 @@ $('#pick').onclick = guard(async () => {
 });
 $('#crawl').onclick = guard(async () => {
   await job('crawl', { selector: nextSel });
+  log('crawl');
 });
 $('#stop').onclick = guard(() => job('cancel'));
 $('#addPage').onclick = guard(() => job('addPage'));
 $('#clearList').onclick = guard(async () => { await job('clearList'); nextSel = null; $('#pickInfo').textContent = 'Chưa chọn nút trang sau.'; });
 $('#lq').oninput = () => list && renderList(); $('#lcol').onchange = () => list && renderList();
-$('#json').onclick = () => list?.rows.length ? copy(JSON.stringify(asObjects(), null, 2)) : toast('Chưa có dữ liệu');
+$('#json').onclick = () => {
+  if (!list?.rows.length) return toast('Chưa có dữ liệu');
+  const rows = asObjects(); copy(JSON.stringify(rows, null, 2)); log('copy_json', { count: rows.length });
+};
 $('#lcsv').onclick = () => {
   if (!list?.rows.length) return toast('Chưa có dữ liệu');
   const cell = v => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`; // chặn công thức khi mở bằng Excel
   const rows = asObjects(), keys = ['page', 'row', ...names_()];
   const csv = '\ufeff' + [keys, ...rows.map(r => keys.map(k => r[k]))].map(r => r.map(cell).join(',')).join('\r\n');
   const a = el('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'netsuite-list.csv' });
+  log('export_csv', { count: rows.length });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 

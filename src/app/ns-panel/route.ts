@@ -30,7 +30,8 @@ const BOOT = String.raw`
         const { html, css, js, boot } = await server('/api/ns/app', { part: 'panel' });
         document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
         document.body.innerHTML = html;
-        run(js, { send, mode: init.mode, setting: init.setting, api: async (op, args) => (await server('/api/ns/run', { op, args })).result }, boot);
+        run(js, { send, mode: init.mode, setting: init.setting, api: async (op, args) => (await server('/api/ns/run', { op, args })).result,
+          log: events => server('/api/ns/log', { events }), save: snippet => server('/api/ns/snippet', snippet) }, boot);
       }
       send({ type: 'loaded' });
     } catch (e) {

@@ -15,6 +15,7 @@
   </nav>
 </header>
 <main>
+  <div id="themeRow" class="row" hidden><label for="codeTheme">Màu code</label><select id="codeTheme"></select></div>
   <section id="fields">
     <input id="q" placeholder="Tìm theo nhãn 日本語 / English / field ID">
     <div class="row wrap">
@@ -42,6 +43,7 @@
     <div id="picked" class="muted"></div>
     <div class="row"><button id="gen" class="primary">Sinh code</button><button id="copyCode">Copy</button></div>
     <pre id="codeOut"></pre>
+    <div class="row"><input id="codeTitle" maxlength="120" placeholder="Tên đoạn code (có thể để trống)" aria-label="Tên đoạn code"><button id="saveCode">Lưu vào LeoEdu</button></div>
   </section>
   <section id="flow" hidden>
     <div id="groups"></div>

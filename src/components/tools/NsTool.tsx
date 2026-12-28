@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { AsideNote, btn, Page, PageHeader, Panel, Section, WithAside } from "@/components/ui/page";
 import { cn } from "@/lib/utils";
 import { nsBridge, onNsHello, type NsExtension } from "@/lib/ns/bridge";
-import { NS_ADMIN_PATH, NS_COLOR } from "@/lib/ns/meta";
+import { NS_ADMIN_PATH, NS_COLOR, NS_HISTORY_PATH } from "@/lib/ns/meta";
 import { nsBtn, nsRpc, when } from "./shared";
 
 interface Access {
@@ -59,7 +59,7 @@ export function NsTool() {
     try {
       await fn();
     } catch (e) {
-      setError(message(e) === "reload" || message(e) === "missing" ? "Extension vừa được cập nhật. Hãy tải lại trang này." : message(e));
+      setError(message(e) === "reload" || message(e) === "missing" ? "Công cụ vừa được cập nhật. Hãy tải lại trang này." : message(e));
     } finally {
       setBusy(false);
       void loadAccess();
@@ -100,15 +100,24 @@ export function NsTool() {
       <PageHeader
         crumbs={[{ label: "Công cụ", href: "/cong-cu" }, { label: "NetSuite Supporter" }]}
         accent={NS_COLOR}
-        eyebrow="Extension cho Chrome / Edge"
+        eyebrow="NetSuite Tools"
         title={["NetSuite", "Supporter"]}
         lead="Tra field ID, script, context và luồng nghiệp vụ ngay trên trang NetSuite đang mở. Công cụ chỉ đọc, không sửa dữ liệu NetSuite."
         aside={approved && <Switch on={on} ext={ext} busy={busy} onToggle={toggle} />}
         actions={
-          access?.is_admin && (
-            <Link href={NS_ADMIN_PATH} className={btn.ghost}>
-              Duyệt tài khoản
-            </Link>
+          access && (
+            <>
+              {access.status !== "none" && (
+                <Link href={NS_HISTORY_PATH} className={btn.ghost}>
+                  Lịch sử và code đã lưu
+                </Link>
+              )}
+              {access.is_admin && (
+                <Link href={NS_ADMIN_PATH} className={btn.ghost}>
+                  Quản lý người dùng
+                </Link>
+              )}
+            </>
           )
         }
       />
@@ -128,7 +137,7 @@ export function NsTool() {
               <AsideNote title="Dữ liệu">
                 <p>
                   Giá trị field, tên khách, số đơn và mã hàng ở lại trong trình duyệt. Máy chủ LeoEdu nhận field ID, nhãn, ID nội bộ, số lượng, trạng thái và đoạn
-                  code bạn dán vào để xử lý, không lưu lại.
+                  code bạn dán vào để xử lý. Tên thao tác, loại record và field ID được lưu vào lịch sử; bạn và quản trị viên xem được. Bạn tắt được trong trang Lịch sử.
                 </p>
               </AsideNote>
               <AsideNote title="Trước khi dùng">
@@ -150,9 +159,9 @@ export function NsTool() {
 function Switch({ on, ext, busy, onToggle }: { on: boolean; ext: NsExtension | null | undefined; busy: boolean; onToggle: () => void }) {
   const hint =
     ext === undefined
-      ? "Đang tìm extension…"
+      ? "Đang kiểm tra trình duyệt…"
       : ext === null
-        ? "Chưa thấy extension trên trình duyệt này. Làm theo các bước cài đặt bên dưới."
+        ? "Trình duyệt này chưa cài công cụ. Làm theo các bước cài đặt bên dưới."
         : !ext.scripts
           ? "Còn thiếu quyền “Allow User Scripts”, xem bước 3 bên dưới."
           : on
@@ -248,7 +257,7 @@ function Install({ ext, busy, onDownload, onSettings }: { ext: NsExtension | nul
       done: !!ext?.scripts,
       body: (
         <>
-          <p>Trong trang chi tiết của extension, bật “Allow User Scripts”. Trình duyệt bản cũ hơn 138 không có mục này, chỉ cần Developer mode.</p>
+          <p>Trong trang chi tiết của NetSuite Supporter, bật “Allow User Scripts”. Trình duyệt bản cũ hơn 138 không có mục này, chỉ cần Developer mode.</p>
           {ext && !ext.scripts && (
             <button type="button" className={cn(nsBtn, btn.sm, "self-start")} onClick={onSettings}>
               Mở trang chi tiết

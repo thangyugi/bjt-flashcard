@@ -28,11 +28,17 @@ export async function rpc(fn: string, args: object, jwt?: string): Promise<unkno
  * Trả null khi được phép, ngược lại trả câu trả lời lỗi. Không hỏi được database thì từ chối (503), không cho qua.
  */
 export async function denied(req: Request): Promise<Response | null> {
+  const r = await authorize(req);
+  return r instanceof Response ? r : null;
+}
+
+/** Như denied(), nhưng khi được phép thì trả mã thiết bị và lựa chọn lưu lịch sử của người dùng */
+export async function authorize(req: Request): Promise<Response | { token: string; log: { on: boolean; docs: boolean } }> {
   const token = bearer(req);
   if (!token) return json({ error: "expired" }, 401);
   try {
-    const r = (await rpc("ns_check_token", { p_token: token })) as { ok: boolean; reason?: string };
-    return r.ok ? null : json({ error: r.reason ?? "expired" }, 401);
+    const r = (await rpc("ns_check_token", { p_token: token })) as { ok: boolean; reason?: string; log_on?: boolean; log_docs?: boolean };
+    return r.ok ? { token, log: { on: !!r.log_on, docs: !!r.log_docs } } : json({ error: r.reason ?? "expired" }, 401);
   } catch (e) {
     console.error("ns_check_token", e);
     return json({ error: "unavailable" }, 503);
