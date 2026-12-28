@@ -50,7 +50,7 @@ export const dev = {
     })),
 };
 
-/** Đọc các khối "=== FILE: … ===" trong câu trả lời của AI */
+/** Đọc các khối "=== FILE: … ===" trong câu trả lời đã dán */
 export function parseFiles(text: string): Files {
   const out: Files = {};
   for (const m of text.replace(/\r\n/g, "\n").matchAll(/^=== FILE: ((?:src|tests)\/[\w./-]+) ===\n([\s\S]*?)\n=== END ===/gm)) {

@@ -152,7 +152,7 @@ export function CodeEditor(props: Props) {
     };
   }, []);
 
-  // Nội dung các file → model (kể cả khi đổi từ VS Code hay từ AI)
+  // Nội dung các file → model (kể cả khi đổi từ VS Code hay dán vào)
   useEffect(() => {
     if (!m) return;
     for (const model of m.editor.getModels()) if (model.uri.path.startsWith("/project/") && !(model.uri.path.slice(9) in files) && !model.uri.path.endsWith(".d.ts")) model.dispose();

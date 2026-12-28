@@ -1,10 +1,10 @@
 import "server-only";
 import type { Config, Files } from "./types";
 
-/** Đề bài đầy đủ để dán vào Claude hoặc AI khác; kết quả dán ngược lại được (parseFiles ở giao diện) */
+/** Đề bài đầy đủ để người dùng tự dán vào trang hỗ trợ; kết quả dán ngược lại được (parseFiles ở giao diện) */
 export function buildPrompt(title: string, spec: string, files: Files, c: Config) {
   const list = Object.entries(files).filter(([f]) => f !== "tests/du-lieu.json").map(([f, t]) => `=== FILE: ${f} ===\n${t.trimEnd()}\n=== END ===`).join("\n\n");
-  return `Bạn là lập trình viên NetSuite nhiều kinh nghiệm. Hãy sửa hoặc viết thêm code cho dự án dưới đây để đáp ứng đúng yêu cầu.
+  return `Sửa hoặc viết thêm code SuiteScript cho dự án dưới đây để đáp ứng đúng yêu cầu.
 
 # Dự án: ${title}
 

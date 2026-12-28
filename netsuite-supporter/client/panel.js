@@ -144,6 +144,7 @@ $('#xml').onclick = guard(async () => {
 const DEP_TYPE = { CLIENT: 'Client Script (trình duyệt)', USEREVENT: 'User Event Script (server)', ACTION: 'Workflow Action (server)', MASSUPDATE: 'Mass Update (server)', SCHEDULED: 'Scheduled', MAPREDUCE: 'Map/Reduce', SCRIPTLET: 'Suitelet', RESTLET: 'RESTlet' };
 $('#loadDep').onclick = guard(async () => {
   const box = $('#depList'); box.replaceChildren('Đang truy vấn…');
+  allScripts = null; $('#scTools').hidden = true; $('#scList').replaceChildren();
   log('deployments', { record: data?.info.type || '' });
   const r = await call('deployments');
   box.replaceChildren();
@@ -155,7 +156,7 @@ $('#loadDep').onclick = guard(async () => {
   for (const [t, rows] of Object.entries(groups)) {
     box.append(el('h3', { textContent: `${DEP_TYPE[t] || t} (${rows.length})` }), ...rows.map(x =>
       el('div', { className: 'f' }, el('span'), el('div', {},
-        el('a', { href: `${origin}/app/common/scripting/script.nl?id=${encodeURIComponent(x.id)}`, target: '_blank', textContent: x.name }),
+        el('a', { href: `${origin}/app/common/scripting/script.nl?id=${encodeURIComponent(x.id)}`, target: '_blank', textContent: x.name }), ' ', el('button', { className: 'link', textContent: 'Xem code', onclick: () => openScript({ ...x, origin }) }),
         el('div', { className: 'muted', textContent: `${x.scriptid} · ${x.deployid} · API ${x.apiversion || '?'} · ${x.status}${x.deployed === 'F' ? ' · chưa deploy' : ''}${x.inactive === 'T' ? ' · inactive' : ''}` })), el('span'))));
   }
   box.append(el('div', { className: 'muted', textContent: 'Không gồm client script gắn trực tiếp vào form hoặc gắn bằng form.clientScriptModulePath.' }));

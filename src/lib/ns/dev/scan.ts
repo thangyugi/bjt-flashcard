@@ -47,9 +47,9 @@ export function scan(files: Files, config: Config): Report {
   for (const file of names) {
     const src = files[file];
     const add = (line: number, level: Problem["level"], text: string, help: string) => problems.push({ file, line, level, text, help });
-    let ast: Node;
+    let ast: Node, bare = src; // bare: code đã bỏ chú thích, giữ nguyên vị trí
     try {
-      ast = parse(src, { ecmaVersion: 2023, sourceType: "script", locations: true });
+      ast = parse(src, { ecmaVersion: 2023, sourceType: "script", locations: true, onComment: (_, text, from, to) => (bare = bare.slice(0, from) + src.slice(from, to).replace(/[^\n]/g, " ") + bare.slice(to)) });
     } catch (e: any) {
       add(e.loc?.line ?? 1, "error", "Sai cú pháp: " + String(e.message).replace(/ \(\d+:\d+\)$/, ""), "Sửa lỗi này trước; các kiểm tra khác chỉ chạy khi file đọc được.");
       continue;
@@ -60,7 +60,7 @@ export function scan(files: Files, config: Config): Report {
     const params = new Set<string>();
     let define: any = null;
 
-    if (/\bnlapi[A-Z]/.test(src)) add(src.slice(0, src.search(/\bnlapi[A-Z]/)).split("\n").length, "error", "Đang dùng SuiteScript 1.0 (nlapi…)", "SuiteScript 2.1 không có các hàm này. Dùng module N/record, N/search…");
+    if (/\bnlapi[A-Z]/.test(bare)) add(src.slice(0, bare.search(/\bnlapi[A-Z]/)).split("\n").length, "error", "Đang dùng SuiteScript 1.0 (nlapi…)", "SuiteScript 2.1 không có các hàm này. Dùng module N/record, N/search…");
     if (type && !/@NApiVersion\s+2/.test(src)) add(1, "error", "Thiếu @NApiVersion 2.1", "Thêm dòng @NApiVersion 2.1 vào khối chú thích đầu file, nếu không NetSuite không nhận file này là script.");
 
     simple(ast, {

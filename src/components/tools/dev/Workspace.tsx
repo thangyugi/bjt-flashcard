@@ -298,16 +298,16 @@ function SpecTab({ p, edit, setFiles, onNote }: { p: Project; edit: (f: (p: Proj
           <textarea className={cn(area, "min-h-[320px] leading-relaxed")} value={p.spec} maxLength={60000} onChange={(e) => edit((x) => ({ ...x, spec: e.target.value }))} />
         </label>
       </Section>
-      <Section title="Nhờ AI viết phần còn lại">
+      <Section title="Tính năng nâng cao">
         <p className="max-w-[72ch] text-ink-2">
-          Mẫu chỉ là điểm bắt đầu. Khi yêu cầu khác mẫu, copy đề bài này dán vào Claude, rồi dán câu trả lời về đây. Đề bài gồm yêu cầu, quy tắc viết code và toàn bộ file của dự án, nên hãy bỏ thông tin của khách hàng
+          Mẫu chỉ là điểm bắt đầu. Khi yêu cầu khác mẫu, copy đề bài này, dán vào trang hỗ trợ của bạn, rồi dán câu trả lời về đây. Đề bài gồm yêu cầu, quy tắc viết code và toàn bộ file của dự án, nên hãy bỏ thông tin của khách hàng
           trước.
         </p>
         <button type="button" className={cn(nsBtn, btn.sm, "self-start")} onClick={copyPrompt}>
-          {copied ? "Đã copy" : "Copy đề bài cho AI"}
+          {copied ? "Đã copy" : "Copy đề bài"}
         </button>
         <label className="flex flex-col gap-1.5 text-[14px] font-semibold">
-          Dán câu trả lời của AI
+          Dán câu trả lời
           <textarea className={cn(area, "min-h-[120px] font-mono !text-[13px]")} value={answer} onChange={(e) => setAnswer(e.target.value)} />
         </label>
         {answer.trim() &&
@@ -320,7 +320,7 @@ function SpecTab({ p, edit, setFiles, onNote }: { p: Project; edit: (f: (p: Proj
                 type="button"
                 className={cn(btn.ghost, btn.sm)}
                 onClick={() => {
-                  if (!window.confirm(`Thay nội dung ${names.length} file bằng bản của AI?`)) return;
+                  if (!window.confirm(`Thay nội dung ${names.length} file bằng bản vừa dán?`)) return;
                   setFiles(found);
                   setAnswer("");
                 }}

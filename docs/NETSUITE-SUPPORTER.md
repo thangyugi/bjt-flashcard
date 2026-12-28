@@ -5,7 +5,7 @@ Công cụ hỗ trợ lập trình và vận hành NetSuite, phát triển từ 
 
 ## Bật lần đầu (quản trị viên)
 
-1. Chạy các migration mới (`…_netsuite_supporter`, `…_netsuite_history`, `…_netsuite_projects`) bằng Supabase CLI (đăng nhập, link và trường hợp đã từng dùng SQL Editor: xem [SUPABASE.md](SUPABASE.md)):
+1. Chạy các migration mới (`…_netsuite_supporter`, `…_netsuite_history`, `…_netsuite_projects`, `…_netsuite_script_actions`) bằng Supabase CLI (đăng nhập, link và trường hợp đã từng dùng SQL Editor: xem [SUPABASE.md](SUPABASE.md)):
 
    ```bash
    npx supabase@3 db push --remote
@@ -62,8 +62,8 @@ Code tải từ máy chủ chạy bằng `chrome.userScripts`, nên cần "Allow
 
 **Công cụ → NetSuite Supporter → Dự án code** (`/cong-cu/netsuite-supporter/du-an`), và tab **Dự án** trong khung trên NetSuite.
 
-1. **Yêu cầu**: dán yêu cầu, nhận gợi ý loại script (theo từ khóa), chọn mẫu. "Copy đề bài cho AI" tạo đề bài kèm quy tắc và file hiện có; dán
-   câu trả lời về để thay file. App không tự gọi AI.
+1. **Yêu cầu**: dán yêu cầu, nhận gợi ý loại script (theo từ khóa), chọn mẫu. "Copy đề bài" tạo đề bài kèm quy tắc và file hiện có; dán
+   câu trả lời về để thay file. App không tự gửi đi đâu.
 2. **Code**: editor Monaco (editor của VS Code), kiểu SuiteScript 2.1, soát lỗi SuiteScript và lệch tên giữa các file, tự định dạng khi lưu.
 3. **Chạy thử và debug**: chạy script trên NetSuite mô phỏng với `tests/du-lieu.json`, chạy `tests/kiem-thu.js`. Cờ debug (bấm lề trái hoặc F9) ghi lại
    biến; khi F12 đang mở thì dừng tại đó.
@@ -76,6 +76,21 @@ workflow, script khác của công ty, hay kiểu field thật. Code chạy tron
 không bao giờ xóa file trên máy. Cờ debug không đồng bộ sang breakpoint của VS Code.
 
 Thêm mẫu: tạo thư mục trong `netsuite-supporter/templates/` và khai báo trong `src/lib/ns/dev/blueprints.ts`. Thêm quy tắc soát: `scan.ts`. Thêm bước: `guide.ts`.
+
+## Script hiện có và chuyển sang 2.1
+
+Tab **Script** của khung công cụ, trên một trang NetSuite bất kỳ. Chỉ đọc NetSuite, không ghi gì.
+
+- **Tất cả script**: đọc bảng `script`, `scriptdeployment`, `file` bằng SuiteQL; nhóm theo loại, lọc theo phiên bản. Role thiếu quyền thì báo rõ; vẫn dán code vào ô bên dưới được.
+- **Xem code**: tải file từ File Cabinet bằng phiên đăng nhập của người dùng. Script trong bundle bị ẩn code thì không xem được.
+- **Phiên bản**: nhận từ nội dung code (`nlapi…`, `define`, `@NApiVersion`), không chỉ từ cột API Version.
+- **Chuyển sang 2.1** (`src/lib/ns/convert.ts`): theo quy tắc cố định. Hàm cũ giữ nguyên, entry point 2.1 gọi lại hàm cũ. Lời gọi chưa có quy tắc thì để nguyên kèm `TODO`
+  và liệt kê ở "Phải sửa tay". 1.0 không ghi tên hàm chạy trong file nên công cụ đoán theo tên, người dùng đối chiếu và chọn lại được. Bản mới chưa chạy thử trên NetSuite: phải thử trên Sandbox.
+- **Chú thích** sinh từ tên API và entry point, nên giải thích code làm gì, không biết lý do nghiệp vụ.
+- **Tính năng nâng cao**: soạn yêu cầu kèm code để người dùng tự dán sang trang hỗ trợ của họ và dán câu trả lời về. Công cụ không gửi và không điều khiển trang đó. Chuỗi giống mật khẩu, khóa API
+  được che khi copy; thông tin khách hàng trong code thì không, phải tự bỏ.
+
+Code được gửi lên máy chủ LeoEdu để xử lý và không được lưu, trừ khi bấm "Lưu vào LeoEdu". Lịch sử chỉ ghi loại script và script ID.
 
 ## Cài đặt
 

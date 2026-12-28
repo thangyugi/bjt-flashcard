@@ -29,7 +29,7 @@ mkdirSync(path.join(DIST, "extension"), { recursive: true });
 const codeTheme = readFileSync("src/lib/ns/code-theme.js", "utf8").replace(/^export /gm, "");
 writeFileSync(
   path.join(DIST, "panel.json"),
-  JSON.stringify({ html: read("client/panel.html"), css: min(read("client/panel.css"), "css"), js: fn("BRIDGE,BOOT", `${codeTheme}\n${read("client/panel.js")}\n${read("client/features.js")}`) })
+  JSON.stringify({ html: read("client/panel.html"), css: min(read("client/panel.css"), "css"), js: fn("BRIDGE,BOOT", `${codeTheme}\n${read("client/panel.js")}\n${read("client/scripts.js")}\n${read("client/features.js")}`) })
 );
 writeFileSync(path.join(DIST, "worker.js"), fn("BRIDGE", `const PAGE=${JSON.stringify(min(read("client/page.js")))};\n${read("client/worker.js")}`));
 

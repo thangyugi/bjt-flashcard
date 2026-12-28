@@ -1,6 +1,7 @@
 import "server-only";
 import { analyze, generate } from "./codegen";
 import { DICT, RECIPES, TYPES, UE_TYPES } from "./data";
+import { scriptOps } from "./script-ops";
 import { lineState, plan, SAMPLE_FLOWS, statusVi } from "./flow";
 
 /**
@@ -34,6 +35,8 @@ export const boot = () => ({
 });
 
 const ops: Record<string, (a: Json) => unknown> = {
+  ...scriptOps,
+
   /** Nhãn chuẩn Nhật / Anh của các field vừa quét */
   dict: ({ ids }) => Object.fromEntries(list(ids, 5000).filter((i): i is string => typeof i === "string" && Object.hasOwn(dict, i)).map((i) => [i, dict[i]])),
 
@@ -70,6 +73,6 @@ const ops: Record<string, (a: Json) => unknown> = {
   },
 };
 
-export function runOp(op: unknown, args: unknown): unknown {
+export async function runOp(op: unknown, args: unknown): Promise<unknown> {
   return own(ops, op)((args && typeof args === "object" ? args : {}) as Json);
 }

@@ -19,6 +19,10 @@ const ACTIONS: Record<string, string> = {
   deployments: "Tìm script đang deploy",
   analyze: "Phân tích code",
   generate: "Sinh code",
+  scripts: "Xem danh sách script",
+  view_script: "Xem code của script",
+  convert: "Chuyển sang 2.1",
+  advanced: "Tính năng nâng cao",
   order: "Đọc đơn hàng",
   go: "Đến chỗ làm",
   crawl: "Quét danh sách nhiều trang",
@@ -29,12 +33,12 @@ const RECORDS: Record<string, string> = { SalesOrd: "SO 注文書", PurchOrd: "P
 export const PAGE = 50;
 
 function describe({ action, detail: d }: NsEvent) {
-  const unit = action === "scan" ? "field" : "dòng";
+  const unit = action === "scan" ? "field" : action === "scripts" ? "script" : "dòng";
   return [
     d.doc,
     d.record && (RECORDS[d.record] ?? d.record),
     [d.script, d.entry].filter(Boolean).join(" · "),
-    d.button && `nút ${d.button}`,
+    d.button && (action === "advanced" ? d.button : `nút ${d.button}`),
     d.count !== undefined && `${d.count.toLocaleString("vi-VN")} ${unit}`,
     d.fields?.length && d.fields.join(", "),
   ]
