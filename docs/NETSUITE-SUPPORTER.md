@@ -5,13 +5,16 @@ Công cụ hỗ trợ lập trình và vận hành NetSuite, phát triển từ 
 
 ## Bật lần đầu (quản trị viên)
 
-1. Chạy migration `supabase/migrations/20261228000001_netsuite_supporter.sql` (SQL Editor hoặc `npx supabase db push`).
-2. Đặt mình làm quản trị viên, chạy một lần trong SQL Editor (thay email):
+1. Chạy migration mới bằng Supabase CLI (đăng nhập, link và trường hợp đã từng dùng SQL Editor: xem [SUPABASE.md](SUPABASE.md)):
 
-   ```sql
-   insert into identity.user_roles (user_id, role_key)
-   select id, 'admin' from auth.users where email = 'EMAIL_CUA_BAN'
-   on conflict do nothing;
+   ```bash
+   npx supabase@3 db push --remote
+   ```
+
+2. Đặt mình làm quản trị viên, chạy một lần (thay email):
+
+   ```bash
+   npx supabase@3 db query --remote "insert into identity.user_roles (user_id, role_key) select id, 'admin' from auth.users where email = 'EMAIL_CUA_BAN' on conflict do nothing returning role_key"
    ```
 
 3. Deploy app. Nếu địa chỉ app không phải `https://bjt-flashcard.vercel.app`, đặt biến `NS_APP_ORIGIN` trên Vercel trước khi build.
