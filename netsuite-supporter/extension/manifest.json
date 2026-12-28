@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "NetSuite Supporter (LeoEdu)",
+  "version": "2.0.0",
+  "description": "Mở NetSuite Supporter của LeoEdu ngay trên trang NetSuite. Cần tài khoản LeoEdu đã được duyệt.",
+  "minimum_chrome_version": "135",
+  "permissions": ["sidePanel", "scripting", "storage", "userScripts", "offscreen"],
+  "host_permissions": ["https://*.netsuite.com/*", "__APP_MATCH__"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["__APP_MATCH__"], "js": ["bridge.js"], "run_at": "document_start" }],
+  "side_panel": { "default_path": "shell.html" },
+  "devtools_page": "devtools.html",
+  "action": { "default_title": "NetSuite Supporter", "default_icon": "icon128.png" },
+  "web_accessible_resources": [{ "resources": ["shell.html"], "matches": ["https://*.netsuite.com/*"] }],
+  "icons": { "128": "icon128.png" }
+}

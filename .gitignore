@@ -44,4 +44,5 @@ __pycache__/
 # sinh tự động (npm run catalog)
 /public/data/learning-items.json
 /supabase/seed/catalog.sql
+/netsuite-supporter/dist/
 !.env.example

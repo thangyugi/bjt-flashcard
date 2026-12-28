@@ -14,6 +14,11 @@ Chưa đặt `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` thì c
 
 Tên repo (`bjt-flashcard`) và các khóa lưu trữ trên trình duyệt giữ nguyên để không mất dữ liệu học của người dùng.
 
+## Công cụ: NetSuite Supporter
+
+Trang `/cong-cu`. Extension chỉ là cái vỏ; giao diện và phần xử lý tải từ LeoEdu sau khi máy chủ xác nhận tài khoản đã được duyệt.
+Cài đặt, duyệt tài khoản và kiến trúc: [docs/NETSUITE-SUPPORTER.md](docs/NETSUITE-SUPPORTER.md).
+
 ## Phát triển
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).

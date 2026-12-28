@@ -31,6 +31,7 @@ const AREAS: [string, string][] = [
   ["/review", "Ôn tập"],
   ["/progress", "Tiến độ học tập"],
   ["/land", "Vùng đất của bạn"],
+  ["/cong-cu", "Công cụ"],
   ["/account", "Tài khoản"],
   ["/phongvan", "Luyện phỏng vấn"],
 ];

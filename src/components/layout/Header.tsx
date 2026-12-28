@@ -22,6 +22,7 @@ export const NAV_ITEMS = [
   { href: "/review", label: "Ôn tập", match: (p: string) => under(p, "/review") },
   { href: "/progress", label: "Tiến độ", match: (p: string) => under(p, "/progress") },
   { href: "/land", label: "Vùng đất", match: (p: string) => under(p, "/land") },
+  { href: "/cong-cu", label: "Công cụ", match: (p: string) => under(p, "/cong-cu") },
 ];
 
 /**

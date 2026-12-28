@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import { nsBridge } from "@/lib/ns/bridge";
 
 /**
  * Supabase chạy hoàn toàn phía trình duyệt: trang học vẫn tạo sẵn lúc build và chạy offline;
@@ -57,7 +58,9 @@ function start() {
       ready = true;
       listeners.forEach((l) => l());
     });
-  sb.auth.onAuthStateChange((_event, s) => {
+  sb.auth.onAuthStateChange((event, s) => {
+    // Đăng xuất LeoEdu thì extension NetSuite Supporter trên trình duyệt này cũng tắt
+    if (event === "SIGNED_OUT") void nsBridge("off").catch(() => {});
     session = s;
     if (s) unreachable = false;
     ready = true;

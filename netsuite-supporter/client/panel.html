@@ -1,0 +1,70 @@
+<header>
+  <div class="bar"><span class="logo" aria-hidden="true">語</span><b class="hx">NetSuite Supporter</b><span class="grow"></span>
+    <button id="findBtn" class="icon" title="Tìm (Ctrl+F)" aria-label="Tìm"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    <select id="mode" title="Chế độ hiển thị" aria-label="Chế độ hiển thị"><option value="side">Bên phải</option><option value="bottom">Bên dưới</option><option value="popup">Popup</option><option value="window">Cửa sổ riêng</option></select>
+    <button id="closeDock" class="icon" hidden title="Đóng khung dưới" aria-label="Đóng khung dưới"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="bar scanbar"><div id="info" class="muted">Mở một record trên NetSuite rồi bấm “Quét màn hình”.</div><button id="scan" class="primary">Quét màn hình</button></div>
+  <div id="find" hidden>
+    <div class="find"><input id="fq" placeholder="Tìm trong công cụ" aria-label="Tìm trong công cụ"><span id="fcount" class="muted"></span><button id="fprev" aria-label="Kết quả trước">↑</button><button id="fnext" aria-label="Kết quả sau">↓</button><button id="fclose" aria-label="Đóng tìm kiếm">✕</button></div>
+    <div class="row wrap"><label><input type="checkbox" id="fall" checked> Tìm trong tất cả các tab</label> <label><input type="checkbox" id="fcase"> Phân biệt hoa thường</label></div>
+  </div>
+  <nav aria-label="Chức năng">
+    <button data-tab="fields" class="on">Trường</button><button data-tab="scripts">Script</button>
+    <button data-tab="ctx">context</button><button data-tab="code">Sinh code</button><button data-tab="flow">Nghiệp vụ</button><button data-tab="list">Danh sách</button><button data-tab="guide">Gợi ý</button>
+  </nav>
+</header>
+<main>
+  <section id="fields">
+    <input id="q" placeholder="Tìm theo nhãn 日本語 / English / field ID">
+    <div class="row wrap">
+      <label><input type="checkbox" id="onscreen" checked> Chỉ field trên màn hình</label>
+      <label><input type="checkbox" id="showval" checked> Hiện giá trị</label>
+      <label><input type="checkbox" id="inspect"> Soi khi rê chuột</label>
+    </div>
+    <div class="row wrap"><button id="csv">Copy bảng (TSV cho Excel)</button><button id="xml">Mở XML của record</button></div>
+    <div id="fieldList"></div>
+  </section>
+  <section id="scripts" hidden>
+    <button id="loadDep" class="primary">Tìm script đang deploy trên record này</button>
+    <div id="depList"></div>
+    <h3>Phân tích một file code</h3>
+    <textarea id="src" rows="8" placeholder="Dán nội dung file .js vào đây"></textarea>
+    <div class="row"><button id="analyze">Phân tích</button></div>
+    <div id="anaOut"></div>
+  </section>
+  <section id="ctx" hidden>
+    <div class="row"><select id="cType" aria-label="Loại script"></select><select id="cEntry" aria-label="Entry point"></select></div>
+    <div id="ctxOut"></div>
+  </section>
+  <section id="code" hidden>
+    <div class="row"><select id="gType" aria-label="Loại script"></select><select id="gEntry" aria-label="Entry point"></select></div>
+    <div id="picked" class="muted"></div>
+    <div class="row"><button id="gen" class="primary">Sinh code</button><button id="copyCode">Copy</button></div>
+    <pre id="codeOut"></pre>
+  </section>
+  <section id="flow" hidden>
+    <div id="groups"></div>
+    <div class="row"><select id="flowSel" aria-label="Luồng nghiệp vụ"></select></div>
+    <div class="row"><input id="docNo" placeholder="Số đơn (SO/PO)"><input id="itemCode" placeholder="Mã sản phẩm (có thể để trống)"><button id="check" class="primary">Kiểm tra</button></div>
+    <div class="row"><button id="fromScreen" class="primary">Lấy đơn đang mở trên màn hình</button></div>
+    <div class="row"><label for="goal">Mục tiêu</label><select id="goal"></select></div>
+    <div id="flowOut"></div>
+    <details><summary>Sửa luồng (đưa luồng của dự án vào)</summary>
+      <p class="muted">JSON: group, name, kind ("sales" / "purchase" / "outsourced" / ""), steps [title, need, auto]. auto: item, order, approve, parts, ship, bill, pay; để trống thì tick tay.</p>
+      <textarea id="flowJson" rows="12"></textarea>
+      <div class="row"><button id="flowSave" class="primary">Lưu</button><button id="flowReset">Về mẫu</button></div>
+    </details>
+  </section>
+  <section id="list" hidden>
+    <div class="row wrap"><button id="pick">① Chọn nút “trang sau”</button><button id="crawl" class="primary">② Quét tất cả các trang</button><button id="stop">Dừng</button></div>
+    <div class="row wrap"><button id="addPage">Gom thêm trang đang mở</button><button id="clearList">Xóa dữ liệu</button></div>
+    <div id="pickInfo" class="muted">Chưa chọn nút trang sau.</div>
+    <div id="listStatus"></div>
+    <input id="lq" placeholder="Tìm trong danh sách (mã, tên, số chứng từ...)">
+    <div class="row"><select id="lcol" aria-label="Cột cần tìm"></select><button id="json">Copy JSON</button><button id="lcsv">Tải CSV</button></div>
+    <div id="listOut"></div>
+  </section>
+  <section id="guide" hidden></section>
+</main>
+<div id="toast" role="status"></div>
