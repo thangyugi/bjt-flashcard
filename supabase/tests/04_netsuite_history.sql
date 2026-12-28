@@ -21,7 +21,7 @@ insert into t values ('a', public.ns_pair_device('20000000-0000-0000-0000-000000
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 do $$ declare tok text := (select v from t where k = 'a'); begin
-  assert public.ns_check_token(tok) = '{"ok": true, "log_on": true, "log_docs": false}';
+  assert public.ns_check_token(tok) = '{"ok": true, "log_on": true, "log_docs": false, "prefs": {}}';
   assert public.ns_log(tok, '[{"action":"order","detail":{"record":"SalesOrd","doc":"SO1","customer":"ACME","count":"x"}},{"action":"hack"},
     {"action":"generate","detail":{"script":"ClientScript","fields":["entity"]}},{"action":"generate","detail":{"fields":[{"value":"ACME"}]}},{"action":"scan","detail":7}]') = 4;
   perform pg_temp.fails($q$select public.ns_log('x', '[]')$q$, 'ns_not_approved');

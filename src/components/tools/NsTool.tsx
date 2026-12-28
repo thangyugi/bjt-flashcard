@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { AsideNote, btn, Page, PageHeader, Panel, Section, WithAside } from "@/components/ui/page";
 import { cn } from "@/lib/utils";
 import { nsBridge, onNsHello, type NsExtension } from "@/lib/ns/bridge";
-import { NS_ADMIN_PATH, NS_COLOR, NS_HISTORY_PATH } from "@/lib/ns/meta";
+import { NS_ADMIN_PATH, NS_COLOR, NS_DEV_PATH, NS_HISTORY_PATH } from "@/lib/ns/meta";
 import { nsBtn, nsRpc, when } from "./shared";
 
 interface Access {
@@ -107,6 +107,11 @@ export function NsTool() {
         actions={
           access && (
             <>
+              {approved && (
+                <Link href={NS_DEV_PATH} className={nsBtn}>
+                  Dự án code
+                </Link>
+              )}
               {access.status !== "none" && (
                 <Link href={NS_HISTORY_PATH} className={btn.ghost}>
                   Lịch sử và code đã lưu

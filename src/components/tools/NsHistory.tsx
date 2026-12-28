@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { btn, Page, PageHeader, Panel, Section } from "@/components/ui/page";
 import { cn } from "@/lib/utils";
 import { CODE_THEMES, codeThemeCss, paintCode } from "@/lib/ns/code-theme";
 import { NS_COLOR, NS_PATH } from "@/lib/ns/meta";
 import { HistoryList, PAGE, selectClass, type NsEvent } from "./HistoryList";
+import { usePrefs } from "./prefs";
 import { nsRpc, when } from "./shared";
 
 interface Snippet {
@@ -121,28 +122,9 @@ export function NsHistory() {
   );
 }
 
-const THEME_KEY = "ns-code-theme";
-const onTheme = (fn: () => void) => {
-  window.addEventListener("storage", fn);
-  return () => window.removeEventListener("storage", fn);
-};
-const savedTheme = () => {
-  try {
-    return localStorage.getItem(THEME_KEY) ?? "leoedu";
-  } catch {
-    return "leoedu";
-  }
-};
-const setTheme = (id: string) => {
-  try {
-    localStorage.setItem(THEME_KEY, id);
-  } catch {}
-  window.dispatchEvent(new Event("storage"));
-};
-
 function Snippets({ list, busy, onRemove }: { list: Snippet[]; busy: boolean; onRemove: (s: Snippet) => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const theme = useSyncExternalStore(onTheme, savedTheme, () => "leoedu");
+  const [{ theme }, setPrefs] = usePrefs();
   useEffect(() => paintCode(box.current!.querySelectorAll("pre")), [list]);
   return (
     <Section title="Code đã lưu" action={<span className="text-ink-3 tabular-nums">{list.length}</span>}>
@@ -152,7 +134,7 @@ function Snippets({ list, busy, onRemove }: { list: Snippet[]; busy: boolean; on
       ) : (
         <label className="flex items-center gap-2.5 text-[14px] text-ink-2">
           Màu code
-          <select value={theme} onChange={(e) => setTheme(e.target.value)} className={selectClass}>
+          <select value={theme} onChange={(e) => setPrefs({ theme: e.target.value })} className={selectClass}>
             {Object.entries(CODE_THEMES).map(([id, [name]]) => (
               <option key={id} value={id}>
                 {name}

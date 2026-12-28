@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   // Bản đóng gói NetSuite Supporter được đọc lúc chạy (src/lib/ns/server.ts), không phải import
   outputFileTracingIncludes: {
     "/api/ns/app": ["./netsuite-supporter/dist/panel.json", "./netsuite-supporter/dist/worker.js"],
+    "/api/ns/dev": ["./netsuite-supporter/dist/sim.js", "./netsuite-supporter/dist/templates.json"],
     "/api/ns/extension": ["./netsuite-supporter/dist/extension.zip"],
   },
   // Đường dẫn cũ (lịch sử, dấu trang, liên kết đã chia sẻ) vẫn dùng được sau khi tách Học bài / Trắc nghiệm theo khóa

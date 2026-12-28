@@ -11,7 +11,7 @@
   </div>
   <nav aria-label="Chức năng">
     <button data-tab="fields" class="on">Trường</button><button data-tab="scripts">Script</button>
-    <button data-tab="ctx">context</button><button data-tab="code">Sinh code</button><button data-tab="flow">Nghiệp vụ</button><button data-tab="list">Danh sách</button><button data-tab="guide">Gợi ý</button>
+    <button data-tab="ctx">context</button><button data-tab="code">Sinh code</button><button data-tab="flow">Nghiệp vụ</button><button data-tab="list">Danh sách</button><button data-tab="guide">Gợi ý</button><button data-tab="project">Dự án</button>
   </nav>
 </header>
 <main>
@@ -68,5 +68,9 @@
     <div id="listOut"></div>
   </section>
   <section id="guide" hidden></section>
+  <section id="project" hidden>
+    <div class="row"><select id="projSel" aria-label="Dự án"></select><button id="projLoad">Tải lại</button></div>
+    <div id="projOut"></div>
+  </section>
 </main>
 <div id="toast" role="status"></div>

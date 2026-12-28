@@ -2,13 +2,15 @@
  * Đóng gói NetSuite Supporter → netsuite-supporter/dist/ (không commit, không nằm trong public/):
  *   panel.json     giao diện (html, css, js đã nén, đổi tên biến)     → /api/ns/app
  *   worker.js      phần đọc trang NetSuite, chạy nền                  → /api/ns/app
+ *   sim.js         mô phỏng NetSuite cho khu Dự án                    → /api/ns/dev
+ *   templates.json mẫu dự án                                          → /api/ns/dev
  *   extension.zip  file cài, chỉ có cái vỏ                            → /api/ns/extension
  * Chạy tự động trước `next dev` / `next build`. Địa chỉ app ghi vào extension: NS_APP_ORIGIN, mặc định bên dưới.
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { crc32 } from "node:zlib";
 import { transformSync } from "esbuild";
+import { zip } from "../src/lib/ns/zip";
 
 const ROOT = path.join(__dirname, "..", "netsuite-supporter");
 const DIST = path.join(ROOT, "dist");
@@ -20,34 +22,6 @@ const min = (code: string, loader: "js" | "css" = "js") => transformSync(code, {
 /** Bọc nhiều file dùng chung biến thành một biểu thức hàm */
 const fn = (args: string, body: string) => min(`export default function(${args}){${body}\n}`).replace(/^export default\s*/, "").replace(/;$/, "");
 
-/** Zip không nén (đủ cho vài file nhỏ, khỏi thêm thư viện) */
-function zip(files: [string, Buffer][]): Buffer {
-  const out: Buffer[] = [], dir: Buffer[] = [];
-  let at = 0;
-  for (const [name, data] of files) {
-    const n = Buffer.from(name), crc = crc32(data);
-    const common = Buffer.alloc(26);
-    common.writeUInt16LE(20, 0);
-    common.writeUInt16LE(0x0800, 2); // tên file UTF-8
-    common.writeUInt16LE(0x21, 8); // 1980-01-01: cùng nguồn thì cùng file zip
-    common.writeUInt32LE(crc, 10);
-    common.writeUInt32LE(data.length, 14);
-    common.writeUInt32LE(data.length, 18);
-    common.writeUInt16LE(n.length, 22);
-    const tail = Buffer.alloc(14);
-    tail.writeUInt32LE(at, 10);
-    out.push(Buffer.from("PK\x03\x04"), common, n, data);
-    dir.push(Buffer.from("PK\x01\x02\x14\x00"), common, tail, n);
-    at += 30 + n.length + data.length;
-  }
-  const d = Buffer.concat(dir), end = Buffer.alloc(18);
-  end.writeUInt16LE(files.length, 4);
-  end.writeUInt16LE(files.length, 6);
-  end.writeUInt32LE(d.length, 8);
-  end.writeUInt32LE(at, 12);
-  return Buffer.concat([...out, d, Buffer.from("PK\x05\x06"), end]);
-}
-
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(path.join(DIST, "extension"), { recursive: true });
 
@@ -58,6 +32,23 @@ writeFileSync(
   JSON.stringify({ html: read("client/panel.html"), css: min(read("client/panel.css"), "css"), js: fn("BRIDGE,BOOT", `${codeTheme}\n${read("client/panel.js")}\n${read("client/features.js")}`) })
 );
 writeFileSync(path.join(DIST, "worker.js"), fn("BRIDGE", `const PAGE=${JSON.stringify(min(read("client/page.js")))};\n${read("client/worker.js")}`));
+
+writeFileSync(path.join(DIST, "sim.js"), min(`(()=>{${read("client/sim.js")}\n})()`));
+
+// Mẫu dự án: giữ nguyên chú thích vì người học đọc code này
+const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+const TPL = path.join(ROOT, "templates");
+const templates: Record<string, Record<string, string>> = {};
+for (const f of walk(TPL)) {
+  const [id, ...rest] = path.relative(TPL, f).split(path.sep);
+  (templates[id] ??= {})[rest.join("/")] = readFileSync(f, "utf8");
+}
+writeFileSync(path.join(DIST, "templates.json"), JSON.stringify(templates));
+
+// Kiểu SuiteScript (thư viện mở, MIT) để editor gợi ý: file tĩnh, không phải code của công cụ
+const TYPES = "node_modules/@hitc/netsuite-types";
+mkdirSync("public/ns", { recursive: true });
+writeFileSync("public/ns/types.json", JSON.stringify(Object.fromEntries(walk(`${TYPES}/N`).filter((f) => f.endsWith(".d.ts")).map((f) => [path.relative(TYPES, f).split(path.sep).join("/"), readFileSync(f, "utf8")]))));
 
 const files = readdirSync(path.join(ROOT, "extension")).sort().map((name): [string, Buffer] => {
   if (name.endsWith(".png")) return [name, readFileSync(path.join(ROOT, "extension", name))];

@@ -518,3 +518,7 @@ ruby rt {
     }
   }
 }
+
+/* Cờ debug ở lề trái của editor NetSuite (Monaco tự tạo các phần tử này) */
+.ns-flag { background: radial-gradient(circle, #b8202f 0 5px, transparent 5.5px) center no-repeat; cursor: pointer; }
+.ns-flag-line { background: rgb(184 32 47 / 0.14); }
