@@ -123,7 +123,7 @@ export interface SpeakOptions {
   rate: number;
 }
 
-type Item = { kind: "clip"; url: string } | { kind: "tts"; text: string };
+type Item = { kind: "clip"; url: string; tts: Item[] } | { kind: "tts"; text: string };
 
 /** Đọc lần lượt các đoạn; `id` dùng để nút biết mình đang phát. */
 export async function speak(id: string, texts: string[], { gender, rate }: SpeakOptions) {
@@ -144,8 +144,8 @@ export async function speak(id: string, texts: string[], { gender, rate }: Speak
     .filter(Boolean)
     .flatMap((t): Item[] => {
       const url = clipUrl(t, gender);
-      if (url) return [{ kind: "clip", url }];
-      return ttsSupported() ? chunks(t).map((c) => ({ kind: "tts", text: c }) as Item) : [];
+      const tts = ttsSupported() ? chunks(t).map((c) => ({ kind: "tts", text: c }) as Item) : [];
+      return url ? [{ kind: "clip", url, tts }] : tts;
     });
   const { voice, simulated } = pickVoice(gender);
   play(my, items, rate, (text) => {
@@ -174,8 +174,16 @@ function play(my: number, items: Item[], rate: number, utter: (text: string) => 
       audio.src = it.url;
       audio.playbackRate = rate / 0.9;
       audio.onended = next;
-      audio.onerror = next;
-      audio.play().catch(finish);
+      // Không tải được file (mất mạng, R2 lỗi): đọc câu này bằng giọng của máy. onerror và play() cùng báo một lỗi.
+      let failed = false;
+      const fail = () => {
+        if (my !== token || failed) return;
+        failed = true;
+        items.splice(i, 0, ...it.tts);
+        next();
+      };
+      audio.onerror = fail;
+      audio.play().catch((e: unknown) => (e instanceof DOMException && e.name === "NotSupportedError" ? fail() : failed || finish()));
       return;
     }
     if (it.kind !== "tts") return next();
@@ -247,8 +255,8 @@ export async function speakEnglish(id: string, texts: string[], { gender, rate, 
   const vid = enVoiceId(accent, gender);
   const items: Item[] = queue.flatMap((t): Item[] => {
     const url = enClipUrl(t, vid);
-    if (url) return [{ kind: "clip", url }];
-    return ttsSupported() ? [{ kind: "tts", text: t }] : [];
+    const tts: Item[] = ttsSupported() ? [{ kind: "tts", text: t }] : [];
+    return url ? [{ kind: "clip", url, tts }] : tts;
   });
   const { voice, simulated } = pickEnglishVoice(accent, gender);
   play(my, items, rate, (text) => {

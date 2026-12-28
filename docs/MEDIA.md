@@ -1,9 +1,12 @@
 # Đưa âm thanh lên Cloudflare R2
 
-`public/audio` (~400 MB) đang nằm trong mỗi bản deploy Vercel, nên dung lượng 10 GB miễn phí nhanh đầy. Chuyển sang
-Cloudflare R2: 10 GB lưu trữ miễn phí, **không tính phí băng thông**, có CDN.
+Âm thanh (`public/audio`, ~385 MB) phục vụ từ Cloudflare R2: 10 GB lưu trữ miễn phí, **không tính phí băng thông**. `.vercelignore` bỏ thư mục
+này khỏi bản deploy Vercel, nên trên Vercel **không có bản dự phòng**: thiếu biến `NEXT_PUBLIC_MEDIA_BASE_URL` hoặc R2 lỗi thì app đọc bằng giọng của
+trình duyệt. Cần quay lại dùng file trên Vercel: xóa `.vercelignore` và deploy lại.
 
-## Các bước
+Địa chỉ `r2.dev` bị Cloudflare giới hạn tốc độ; nhiều người dùng thì gắn tên miền riêng cho bucket.
+
+## Tạo bucket mới từ đầu
 
 1. Cloudflare Dashboard → **R2** → **Create bucket**, tên ví dụ `bjt-media`.
 2. Bucket → **Settings → Public access**: bật **r2.dev subdomain** (hoặc gắn tên miền riêng, ví dụ `media.ten-mien.com`).
@@ -23,8 +26,9 @@ Cloudflare R2: 10 GB lưu trữ miễn phí, **không tính phí băng thông**,
 
 6. Vercel → Environment Variables: `NEXT_PUBLIC_MEDIA_BASE_URL` = địa chỉ ở bước 2 (không có `/` cuối). Deploy lại và
    nghe thử một bài.
-7. Khi đã chạy ổn: tạo file `.vercelignore` chứa dòng `public/audio` để bản deploy không mang theo âm thanh nữa.
 
-Từ đó, khi tạo thêm âm thanh (`npm run audio`, `npm run audio:en`): chạy `npm run media:upload` rồi mới deploy.
+CORS chỉ cho phép các địa chỉ ở bước 3. Bản xem trước (Preview) có địa chỉ khác nên không đọc được file thu sẵn; muốn nghe thì thêm địa chỉ đó vào CORS.
+
+Khi tạo thêm âm thanh (`npm run audio`, `npm run audio:en`): chạy `npm run media:upload` rồi mới deploy.
 
 Service worker vẫn lưu file âm thanh đã nghe để dùng offline (app báo tên miền R2 cho service worker qua `/sw.js?media=…`).
