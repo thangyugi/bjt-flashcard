@@ -46,6 +46,8 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.origin !== self.location.origin) return;
   if (url.pathname === "/sw.js") return;
+  // API và khung NetSuite Supporter phụ thuộc quyền hiện tại: không bao giờ dùng bản lưu
+  if (url.pathname.startsWith("/api/") || url.pathname === "/ns-panel") return;
 
   // File giọng đọc thu sẵn: lưu lại để nghe offline (trả 206 cho yêu cầu Range — Safari cần)
   if (url.pathname.startsWith("/audio/") && !url.pathname.endsWith("/manifest.json")) {

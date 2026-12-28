@@ -21,12 +21,22 @@ theo đúng thứ tự tên file (`…0001_foundation.sql` → `…0007_api.sql`
 Cách B — Supabase CLI:
 
 ```bash
-npx supabase login
-npx supabase link --project-ref <mã project>
-npx supabase db push
+npx supabase@3 login
+npx supabase@3 link --project-ref <mã project>
+npx supabase@3 migration list --remote
+npx supabase@3 db push --remote --dry-run
+npx supabase@3 db push --remote
 ```
 
-(Nếu CLI báo thiếu cấu hình, chạy `npx supabase init` trước — giữ nguyên thư mục `supabase/migrations`.)
+Từ CLI bản 3, thiếu `--remote` là lệnh chạy vào database trên máy, không phải project thật.
+(Nếu CLI báo thiếu cấu hình, chạy `npx supabase@3 init` trước — giữ nguyên thư mục `supabase/migrations`.)
+
+Nếu trước đây đã chạy migration bằng SQL Editor, cột remote của `migration list` sẽ trống và `db push` sẽ cố tạo lại bảng cũ.
+Đánh dấu những file **đã chạy** trước khi push, ví dụ:
+
+```bash
+npx supabase@3 migration repair --remote --status applied 20261017000001 20261017000002
+```
 
 ### 3. Nạp danh mục khóa học
 
