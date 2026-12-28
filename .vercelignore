@@ -1,0 +1,2 @@
+# Âm thanh (~385 MB) phục vụ từ Cloudflare R2 qua NEXT_PUBLIC_MEDIA_BASE_URL, không đưa vào bản deploy (docs/MEDIA.md)
+public/audio
