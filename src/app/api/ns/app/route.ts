@@ -7,5 +7,5 @@ export async function POST(req: Request) {
   if (user instanceof Response) return user;
   const { part } = (await req.json().catch(() => ({}))) as { part?: string };
   if (part === "worker") return json({ js: await built("worker.js").then(String) });
-  return json({ ...JSON.parse(String(await built("panel.json"))), boot: { ...boot(), log: user.log } });
+  return json({ ...JSON.parse(String(await built("panel.json"))), boot: { ...boot(), log: user.log, prefs: user.prefs } });
 }

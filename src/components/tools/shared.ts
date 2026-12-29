@@ -1,5 +1,7 @@
 import { supabase } from "@/lib/supabase/client";
 
+export const CONFLICT = "Dự án vừa được lưu ở tab hoặc máy khác.";
+
 export async function nsRpc<T>(fn: string, args?: object): Promise<T> {
   const sb = supabase();
   if (!sb) throw new Error("Chưa cấu hình tài khoản trên máy chủ.");
@@ -11,6 +13,8 @@ export async function nsRpc<T>(fn: string, args?: object): Promise<T> {
 function errorVi(m: string) {
   if (m.includes("ns_device_limit")) return "Tài khoản đã dùng hết số thiết bị. Hãy gỡ một thiết bị bên dưới rồi bật lại.";
   if (m.includes("ns_not_approved")) return "Tài khoản này chưa được duyệt, hoặc quyền đã bị thu hồi.";
+  if (m.includes("ns_project_conflict")) return CONFLICT;
+  if (m.includes("ns_project_limit")) return "Đã đủ 100 dự án. Hãy xóa bớt dự án cũ.";
   if (m.includes("forbidden")) return "Chỉ quản trị viên xem được trang này.";
   if (/could not find the function|schema cache/i.test(m)) return "Máy chủ chưa cài phần dữ liệu cho công cụ này (chạy migration mới nhất).";
   if (/fetch|network/i.test(m)) return "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.";

@@ -363,7 +363,7 @@ $('#lcsv').onclick = () => {
 };
 
 /* ---------- Giữ kết quả đang làm khi đổi chế độ / đóng mở lại ---------- */
-const FIELDS = ['q', 'onscreen', 'showval', 'src', 'docNo', 'itemCode', 'lq', 'lcol', 'fq', 'fall', 'fcase'];
+const FIELDS = ['scQ', 'scOff', 'q', 'onscreen', 'showval', 'src', 'docNo', 'itemCode', 'lq', 'lcol', 'fq', 'fall', 'fcase'];
 let restored = false, saveTimer;
 async function saveUi() {
   if (!restored) return;
@@ -371,7 +371,7 @@ async function saveUi() {
   const ui = {
     v, data, picked: [...picked], status, chosen, details, group, flow: $('#flowSel').value, info: $('#info').textContent, code: $('#codeOut').textContent,
     ctx: [$('#cType').value, $('#cEntry').value], gen: [$('#gType').value, $('#gEntry').value],
-    tab: document.querySelector('nav button.on').dataset.tab, find: !$('#find').hidden, ana: $('#anaOut').childElementCount > 0, deps: $('#depList').childElementCount > 0
+    tab: document.querySelector('nav button.on').dataset.tab, find: !$('#find').hidden, ana: $('#anaOut').childElementCount > 0, deps: $('#depList').childElementCount > 0, all: !!allScripts, sc: [$('#scType').value, $('#scVer').value], scView: scView?.src ? scView : null
   };
   await store.set({ ['ui:' + await tabId()]: ui }, 'session');
 }
@@ -393,6 +393,8 @@ async function restoreUi() {
     await pollList(); set('lcol'); if (list) renderList();
     if (ui.find) { $('#find').hidden = false; runFind(); }
     if (ui.deps) $('#loadDep').click();
+    if (ui.scView) { scView = ui.scView; $('#scMain').hidden = true; $('#scOut').hidden = false; drawView(); }
+    if (ui.all) loadScripts().then(() => { [$('#scType').value, $('#scVer').value] = ui.sc; drawScripts(); });
   }
   restored = true;
 }

@@ -33,18 +33,30 @@ export async function denied(req: Request): Promise<Response | null> {
 }
 
 /** Như denied(), nhưng khi được phép thì trả mã thiết bị và lựa chọn lưu lịch sử của người dùng */
-export async function authorize(req: Request): Promise<Response | { token: string; log: { on: boolean; docs: boolean } }> {
+export async function authorize(req: Request): Promise<Response | { token: string; log: { on: boolean; docs: boolean }; prefs: Record<string, unknown> }> {
   const token = bearer(req);
   if (!token) return json({ error: "expired" }, 401);
   try {
-    const r = (await rpc("ns_check_token", { p_token: token })) as { ok: boolean; reason?: string; log_on?: boolean; log_docs?: boolean };
-    return r.ok ? { token, log: { on: !!r.log_on, docs: !!r.log_docs } } : json({ error: r.reason ?? "expired" }, 401);
+    const r = (await rpc("ns_check_token", { p_token: token })) as { ok: boolean; reason?: string; log_on?: boolean; log_docs?: boolean; prefs?: Record<string, unknown> };
+    return r.ok ? { token, log: { on: !!r.log_on, docs: !!r.log_docs }, prefs: r.prefs ?? {} } : json({ error: r.reason ?? "expired" }, 401);
   } catch (e) {
     console.error("ns_check_token", e);
     return json({ error: "unavailable" }, 503);
   }
 }
 
+/** Cổng cho trang LeoEdu: phiên đăng nhập của tài khoản đã được duyệt. Trả null khi được phép. */
+export async function deniedUser(req: Request): Promise<Response | null> {
+  const jwt = bearer(req);
+  if (!jwt) return json({ error: "Cần đăng nhập." }, 401);
+  try {
+    const access = (await rpc("ns_my_access", {}, jwt)) as { status: string };
+    return access.status === "approved" ? null : json({ error: "Tài khoản chưa được duyệt." }, 403);
+  } catch {
+    return json({ error: "Không kiểm tra được quyền." }, 403);
+  }
+}
+
 /** File do scripts/build-ns.ts tạo lúc build (không nằm trong public/) */
-export const built = (name: "panel.json" | "worker.js" | "extension.zip") =>
+export const built = (name: "panel.json" | "worker.js" | "sim.js" | "extension.zip") =>
   readFile(path.join(process.cwd(), "netsuite-supporter", "dist", name));

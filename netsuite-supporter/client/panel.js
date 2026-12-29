@@ -144,6 +144,7 @@ $('#xml').onclick = guard(async () => {
 const DEP_TYPE = { CLIENT: 'Client Script (trình duyệt)', USEREVENT: 'User Event Script (server)', ACTION: 'Workflow Action (server)', MASSUPDATE: 'Mass Update (server)', SCHEDULED: 'Scheduled', MAPREDUCE: 'Map/Reduce', SCRIPTLET: 'Suitelet', RESTLET: 'RESTlet' };
 $('#loadDep').onclick = guard(async () => {
   const box = $('#depList'); box.replaceChildren('Đang truy vấn…');
+  allScripts = null; $('#scTools').hidden = true; $('#scList').replaceChildren();
   log('deployments', { record: data?.info.type || '' });
   const r = await call('deployments');
   box.replaceChildren();
@@ -155,7 +156,7 @@ $('#loadDep').onclick = guard(async () => {
   for (const [t, rows] of Object.entries(groups)) {
     box.append(el('h3', { textContent: `${DEP_TYPE[t] || t} (${rows.length})` }), ...rows.map(x =>
       el('div', { className: 'f' }, el('span'), el('div', {},
-        el('a', { href: `${origin}/app/common/scripting/script.nl?id=${encodeURIComponent(x.id)}`, target: '_blank', textContent: x.name }),
+        el('a', { href: `${origin}/app/common/scripting/script.nl?id=${encodeURIComponent(x.id)}`, target: '_blank', textContent: x.name }), ' ', el('button', { className: 'link', textContent: 'Xem code', onclick: () => openScript({ ...x, origin }) }),
         el('div', { className: 'muted', textContent: `${x.scriptid} · ${x.deployid} · API ${x.apiversion || '?'} · ${x.status}${x.deployed === 'F' ? ' · chưa deploy' : ''}${x.inactive === 'T' ? ' · inactive' : ''}` })), el('span'))));
   }
   box.append(el('div', { className: 'muted', textContent: 'Không gồm client script gắn trực tiếp vào form hoặc gắn bằng form.clientScriptModulePath.' }));
@@ -251,9 +252,8 @@ $('#guide').append(el('h3', { textContent: 'Tôi muốn…' }), ...BOOT.recipes.
 const themeStyle = el('style'); document.head.append(themeStyle);
 const useTheme = id => { $('#codeTheme').value = id; themeStyle.textContent = codeThemeCss(id); };
 $('#codeTheme').append(...Object.entries(CODE_THEMES).map(([id, [name]]) => el('option', { value: id, textContent: name })));
-$('#codeTheme').onchange = e => { useTheme(e.target.value); store.set({ codeTheme: e.target.value }).catch(() => {}); };
-useTheme('leoedu');
-store.get('codeTheme').then(id => { if (CODE_THEMES[id]) useTheme(id); }, () => {});
+$('#codeTheme').onchange = e => { useTheme(e.target.value); BRIDGE.prefs({ theme: e.target.value }).catch(() => toast('Chưa lưu được màu code')); };
+useTheme(CODE_THEMES[BOOT.prefs.theme] ? BOOT.prefs.theme : 'leoedu');
 
 const editors = [$('#src'), $('#flowJson')].map(input => {
   const text = el('code'), box = el('div', { className: 'ed' });
@@ -271,10 +271,44 @@ const paintSoon = () => { clearTimeout(paintTimer); paintTimer = setTimeout(pain
 new MutationObserver(paintSoon).observe($('main'), { childList: true, subtree: true, characterData: true });
 for (const { input } of editors) input.addEventListener('input', paint);
 
+/* ---------- Dự án: các bước đưa code lên NetSuite, lấy từ khu Dự án trên LeoEdu ---------- */
+let projects = null;
+const drawProject = guard(async () => {
+  const id = $('#projSel').value, box = $('#projOut');
+  if (!id) return;
+  const p = await BRIDGE.project({ id });
+  if ($('#projSel').value !== id) return;
+  const count = el('p', { className: 'muted' });
+  const tell = () => { const n = p.steps.filter(s => p.done[s.id]).length; count.textContent = `Đã làm ${n}/${p.steps.length} bước.` + (p.errors ? ` Code còn ${p.errors} lỗi, hãy sửa trong khu Dự án trước khi tải lên.` : ''); };
+  const step = s => {
+    const card = el('div', { className: 'f' }), cb = el('input', { type: 'checkbox', checked: !!p.done[s.id], ariaLabel: 'Đã xong: ' + s.title });
+    cb.onchange = guard(async () => { p.done[s.id] = cb.checked; tell(); await BRIDGE.project({ id, step: s.id, on: cb.checked }); });
+    const open = s.path && el('button', { textContent: 'Mở trang này', onclick: guard(async () => { await send({ type: 'open', url: new URL(s.path, (await call('recordInfo')).url).href }); }) });
+    const code = s.file && p.files[s.file] !== undefined && el('button', { textContent: 'Copy code của file', onclick: () => copy(p.files[s.file]) });
+    card.append(cb, el('div', {}, el('b', { textContent: s.title }), s.menu ? el('div', { className: 'muted', textContent: s.menu }) : null, ...s.body.map(t => el('div', { textContent: t })),
+      ...(s.copy || []).map(([label, value]) => el('div', {}, label + ': ', el('code', { textContent: value, title: 'Bấm để copy', onclick: () => copy(value) }))),
+      open || code ? el('div', { className: 'row wrap' }, open || null, code || null) : null));
+    return card;
+  };
+  tell();
+  box.replaceChildren(count, ...[...new Set(p.steps.map(s => s.group))].flatMap(g => [el('h3', { textContent: g }), ...p.steps.filter(s => s.group === g).map(step)]));
+});
+const loadProjects = guard(async () => {
+  const keep = $('#projSel').value || await store.get('project');
+  projects = (await BRIDGE.project({})).projects;
+  $('#projSel').replaceChildren(...projects.map(p => el('option', { value: p.id, textContent: p.title })));
+  if (!projects.length) return $('#projOut').replaceChildren(el('p', { textContent: 'Chưa có dự án. Tạo dự án trên LeoEdu: Công cụ > NetSuite Supporter > Dự án code.' }));
+  if (projects.some(p => p.id === keep)) $('#projSel').value = keep;
+  await drawProject();
+});
+$('#projSel').onchange = () => { store.set({ project: $('#projSel').value }).catch(() => {}); drawProject(); };
+$('#projLoad').onclick = loadProjects;
+
 /* ---------- Khởi tạo ---------- */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== b.dataset.tab);
+  if (b.dataset.tab === 'project' && !projects) loadProjects();
   $('#themeRow').hidden = !['scripts', 'ctx', 'code'].includes(b.dataset.tab);
 });
 $('#scan').onclick = doScan;

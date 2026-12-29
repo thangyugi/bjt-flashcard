@@ -11,7 +11,7 @@
   </div>
   <nav aria-label="Chức năng">
     <button data-tab="fields" class="on">Trường</button><button data-tab="scripts">Script</button>
-    <button data-tab="ctx">context</button><button data-tab="code">Sinh code</button><button data-tab="flow">Nghiệp vụ</button><button data-tab="list">Danh sách</button><button data-tab="guide">Gợi ý</button>
+    <button data-tab="ctx">context</button><button data-tab="code">Sinh code</button><button data-tab="flow">Nghiệp vụ</button><button data-tab="list">Danh sách</button><button data-tab="guide">Gợi ý</button><button data-tab="project">Dự án</button>
   </nav>
 </header>
 <main>
@@ -27,12 +27,21 @@
     <div id="fieldList"></div>
   </section>
   <section id="scripts" hidden>
-    <button id="loadDep" class="primary">Tìm script đang deploy trên record này</button>
+    <div id="scMain">
+    <div class="row wrap"><button id="loadAll" class="primary">Tất cả script</button><button id="loadDep">Script trên record này</button></div>
     <div id="depList"></div>
+    <div id="scTools" hidden>
+      <input id="scQ" placeholder="Tìm tên, script ID, file, record">
+      <div class="row"><select id="scType" aria-label="Loại script"></select><select id="scVer" aria-label="Phiên bản"></select></div>
+      <label><input type="checkbox" id="scOff"> Hiện cả script inactive</label>
+    </div>
+    <div id="scList"></div>
     <h3>Phân tích một file code</h3>
     <textarea id="src" rows="8" placeholder="Dán nội dung file .js vào đây"></textarea>
-    <div class="row"><button id="analyze">Phân tích</button></div>
+    <div class="row"><button id="analyze">Phân tích</button><button id="openSrc">Xem phiên bản, chuyển 2.1</button></div>
     <div id="anaOut"></div>
+    </div>
+    <div id="scOut" hidden></div>
   </section>
   <section id="ctx" hidden>
     <div class="row"><select id="cType" aria-label="Loại script"></select><select id="cEntry" aria-label="Entry point"></select></div>
@@ -68,5 +77,9 @@
     <div id="listOut"></div>
   </section>
   <section id="guide" hidden></section>
+  <section id="project" hidden>
+    <div class="row"><select id="projSel" aria-label="Dự án"></select><button id="projLoad">Tải lại</button></div>
+    <div id="projOut"></div>
+  </section>
 </main>
 <div id="toast" role="status"></div>

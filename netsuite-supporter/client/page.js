@@ -157,6 +157,43 @@
     }
   }
 
+  // Mọi script của account, kèm deployment. Chỉ đọc.
+  async function scripts() {
+    const { sql, notes } = await business();
+    // Role không đọc được bảng file thì vẫn có danh sách, chỉ thiếu tên file
+    const base = `s.id AS id, s.name AS name, s.scriptid AS scriptid, s.scripttype AS scripttype, s.apiversion AS apiversion, s.isinactive AS inactive`;
+    const rows = await sql('file của script', `SELECT ${base}, s.scriptfile AS file, BUILTIN.DF(s.scriptfile) AS filename FROM script s ORDER BY s.name`)
+      || await sql('danh sách script', `SELECT ${base} FROM script s ORDER BY s.name`);
+    if (!rows) return { error: 'Role này không đọc được danh sách script. Cần quyền SuiteScript (View) và quyền chạy SuiteQL / SuiteAnalytics Workbook. Vẫn có thể dán code vào ô bên dưới. ' + notes.at(-1) };
+    const deps = await sql('deployment', 'SELECT d.script AS script, d.scriptid AS scriptid, d.recordtype AS recordtype, d.status AS status, d.isdeployed AS deployed FROM scriptdeployment d') || [];
+    const by = new Map();
+    deps.forEach(d => { const k = String(d.script); by.has(k) ? by.get(k).push(d) : by.set(k, [d]); });
+    if (rows.length >= 5000) notes.push('NetSuite chỉ trả tối đa 5000 dòng một lần nên danh sách có thể thiếu.');
+    return { origin: location.origin, notes, rows: rows.map(r => ({ ...r, id: String(r.id), deploys: by.get(String(r.id)) || [] })) };
+  }
+
+  // Nội dung file của một script. File tiếng Nhật cũ có thể là Shift_JIS.
+  async function scriptCode(id, fileId) {
+    const { sql, notes } = await business();
+    if (!fileId) {
+      const mods = await loadModules(['N/search']);
+      try { const v = mods[0].lookupFields({ type: 'script', id, columns: ['scriptfile'] }).scriptfile; fileId = Array.isArray(v) ? v[0]?.value : v; } catch (e) { notes.push(e.message || e.name); }
+    }
+    if (!fileId) return { error: 'Không tìm được file của script này. ' + (notes.at(-1) || '') };
+    const f = (await sql('file', 'SELECT f.name AS name, f.url AS url FROM file f WHERE f.id = ?', [fileId]))?.[0];
+    if (!f?.url) return { error: 'Không mở được file: role thiếu quyền Documents and Files, hoặc script thuộc bundle bị ẩn code. ' + (notes.at(-1) || '') };
+    const url = new URL(f.url, location.origin);
+    if (url.origin !== location.origin) return { error: 'Địa chỉ file không thuộc NetSuite.' };
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (!res.ok) return { error: `NetSuite không trả file (mã ${res.status}).` };
+    const data = await res.arrayBuffer();
+    if (data.byteLength > 1500000) return { error: 'File lớn hơn 1,5 MB nên không mở ở đây.' };
+    let code;
+    try { code = new TextDecoder('utf-8', { fatal: true }).decode(data); } catch { code = new TextDecoder('shift_jis').decode(data); }
+    if (/^\s*<(!doctype|html)/i.test(code)) return { error: 'NetSuite trả về một trang web thay cho code: phiên đăng nhập đã hết, hoặc code của bundle này bị ẩn.' };
+    return { name: f.name, code: code.replace(/\r\n?/g, '\n') };
+  }
+
   function highlight(fieldId, sublistId) {
     const el = sublistId
       ? document.getElementById(sublistId + '_splits')
@@ -516,5 +553,5 @@
     return clean(hit.tagName === 'INPUT' ? hit.value : hit.innerText);
   }
 
-  window.__nsdh = { version: VERSION, scan, deployments, highlight, inspect, recordInfo, listRows, highlightRow, pickNext, picked, findNext, clickNext, currentOrder, readOrder, findItem, itemDetail, pointTo };
+  window.__nsdh = { version: VERSION, scan, deployments, scripts, scriptCode, highlight, inspect, recordInfo, listRows, highlightRow, pickNext, picked, findNext, clickNext, currentOrder, readOrder, findItem, itemDetail, pointTo };
 })();
